@@ -182,9 +182,13 @@ async def upload_students(file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Excel dosyası işlenirken hata: {str(e)}")
 
-@api_router.get("/students", response_model=List[Student])
-async def get_students():
-    students = await db.students.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/students")
+async def get_students(classroom_id: Optional[str] = None):
+    query = {}
+    if classroom_id:
+        query["classroom_id"] = classroom_id
+    
+    students = await db.students.find(query, {"_id": 0}).to_list(1000)
     for student in students:
         if isinstance(student.get('created_at'), str):
             student['created_at'] = datetime.fromisoformat(student['created_at'])
