@@ -70,7 +70,7 @@ const Reports = () => {
   const handlePlusMinusReport = () => {
     const classroom = classrooms.find(c => c.id === selectedClassroom);
     const classroomName = classroom ? classroom.name : 'Tum_Siniflar';
-    const endpoint = selectedClassroom 
+    const endpoint = (selectedClassroom && selectedClassroom !== 'all')
       ? `${API}/reports/plus-minus?classroom_id=${selectedClassroom}`
       : `${API}/reports/plus-minus`;
     downloadPDF(endpoint, `arti_eksi_${classroomName}.pdf`);
@@ -79,7 +79,7 @@ const Reports = () => {
   const handleGradesReport = () => {
     const classroom = classrooms.find(c => c.id === selectedClassroom);
     const classroomName = classroom ? classroom.name : 'Tum_Siniflar';
-    const endpoint = selectedClassroom 
+    const endpoint = (selectedClassroom && selectedClassroom !== 'all')
       ? `${API}/reports/grades?classroom_id=${selectedClassroom}`
       : `${API}/reports/grades`;
     downloadPDF(endpoint, `not_listesi_${classroomName}.pdf`);
