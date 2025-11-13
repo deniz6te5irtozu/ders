@@ -309,6 +309,17 @@ const ClassList = () => {
                   </div>
 
                   <div>
+                    <Label htmlFor="school_number">Okul Numarası</Label>
+                    <Input
+                      id="school_number"
+                      value={formData.school_number}
+                      onChange={(e) => setFormData({...formData, school_number: e.target.value})}
+                      data-testid="school-number-input"
+                      placeholder="Örn: 1001"
+                    />
+                  </div>
+
+                  <div>
                     <Label htmlFor="classroom">Sınıf</Label>
                     <Select value={formData.classroom_id} onValueChange={(value) => setFormData({...formData, classroom_id: value})}>
                       <SelectTrigger data-testid="classroom-select">
