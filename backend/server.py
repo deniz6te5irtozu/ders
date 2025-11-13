@@ -390,7 +390,17 @@ async def create_homework_submission(input: HomeworkSubmissionCreate):
 
 @api_router.get("/homework-submissions/{homework_id}")
 async def get_homework_submissions(homework_id: str):
-    students = await db.students.find({}, {"_id": 0}).to_list(1000)
+    # Get homework to check classroom
+    homework = await db.homeworks.find_one({"id": homework_id}, {"_id": 0})
+    if not homework:
+        raise HTTPException(status_code=404, detail="Ödev bulunamadı")
+    
+    # Get students (filtered by classroom if specified)
+    query = {}
+    if homework.get('classroom_id'):
+        query["classroom_id"] = homework['classroom_id']
+    students = await db.students.find(query, {"_id": 0}).to_list(1000)
+    
     submissions = []
     for student in students:
         submission = await db.homework_submissions.find_one({
@@ -400,7 +410,8 @@ async def get_homework_submissions(homework_id: str):
         submissions.append({
             "student_id": student['id'],
             "student_name": student['name'],
-            "status": submission['status'] if submission else None
+            "status": submission.get('status') if submission else None,
+            "completed_questions": submission.get('completed_questions') if submission else None
         })
     return submissions
 
