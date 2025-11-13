@@ -130,6 +130,23 @@ class HomeworkSubmissionCreate(BaseModel):
 async def root():
     return {"message": "Ders Takip Programı API"}
 
+# Classrooms
+@api_router.post("/classrooms", response_model=Classroom)
+async def create_classroom(input: ClassroomCreate):
+    classroom = Classroom(**input.model_dump())
+    doc = classroom.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.classrooms.insert_one(doc)
+    return classroom
+
+@api_router.get("/classrooms", response_model=List[Classroom])
+async def get_classrooms():
+    classrooms = await db.classrooms.find({}, {"_id": 0}).to_list(1000)
+    for classroom in classrooms:
+        if isinstance(classroom.get('created_at'), str):
+            classroom['created_at'] = datetime.fromisoformat(classroom['created_at'])
+    return classrooms
+
 # Students
 @api_router.post("/students", response_model=Student)
 async def create_student(input: StudentCreate):
