@@ -223,7 +223,39 @@ async def get_students(classroom_id: Optional[str] = None):
     for student in students:
         if isinstance(student.get('created_at'), str):
             student['created_at'] = datetime.fromisoformat(student['created_at'])
+    
+    # Sort by school_number (numerical if possible, otherwise alphabetical)
+    def sort_key(student):
+        school_num = student.get('school_number', '')
+        if school_num and school_num.isdigit():
+            return (0, int(school_num))
+        return (1, school_num)
+    
+    students.sort(key=sort_key)
     return students
+
+@api_router.put("/students/{student_id}", response_model=Student)
+async def update_student(student_id: str, input: StudentUpdate):
+    # Get existing student
+    existing = await db.students.find_one({"id": student_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Öğrenci bulunamadı")
+    
+    # Update only provided fields
+    update_data = {k: v for k, v in input.model_dump().items() if v is not None}
+    
+    if update_data:
+        await db.students.update_one(
+            {"id": student_id},
+            {"$set": update_data}
+        )
+    
+    # Get updated student
+    updated_student = await db.students.find_one({"id": student_id}, {"_id": 0})
+    if isinstance(updated_student.get('created_at'), str):
+        updated_student['created_at'] = datetime.fromisoformat(updated_student['created_at'])
+    
+    return updated_student
 
 @api_router.get("/students/{student_id}", response_model=Student)
 async def get_student(student_id: str):
