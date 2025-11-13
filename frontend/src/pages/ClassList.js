@@ -166,6 +166,95 @@ const ClassList = () => {
           </div>
 
           <div className="flex gap-3">
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  data-testid="add-student-button"
+                  className="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700"
+                >
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  Öğrenci Ekle
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Yeni Öğrenci Ekle</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleAddStudent} className="space-y-4" data-testid="add-student-form">
+                  <div>
+                    <Label htmlFor="name">Öğrenci Adı *</Label>
+                    <Input
+                      id="name"
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      data-testid="student-name-input"
+                      placeholder="Öğrenci adını girin"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="tc_no">TC Kimlik No</Label>
+                    <Input
+                      id="tc_no"
+                      value={formData.tc_no}
+                      onChange={(e) => setFormData({...formData, tc_no: e.target.value})}
+                      data-testid="student-tc-input"
+                      placeholder="TC No"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="birth_date">Doğum Tarihi</Label>
+                    <Input
+                      id="birth_date"
+                      type="date"
+                      value={formData.birth_date}
+                      onChange={(e) => setFormData({...formData, birth_date: e.target.value})}
+                      data-testid="student-birth-date-input"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="parent_name">Veli Adı</Label>
+                    <Input
+                      id="parent_name"
+                      value={formData.parent_name}
+                      onChange={(e) => setFormData({...formData, parent_name: e.target.value})}
+                      data-testid="parent-name-input"
+                      placeholder="Veli adı"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="parent_occupation">Veli Mesleği</Label>
+                    <Input
+                      id="parent_occupation"
+                      value={formData.parent_occupation}
+                      onChange={(e) => setFormData({...formData, parent_occupation: e.target.value})}
+                      data-testid="parent-occupation-input"
+                      placeholder="Veli mesleği"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="parent_phone">Veli Telefonu</Label>
+                    <Input
+                      id="parent_phone"
+                      value={formData.parent_phone}
+                      onChange={(e) => setFormData({...formData, parent_phone: e.target.value})}
+                      data-testid="parent-phone-input"
+                      placeholder="Veli telefon numarası"
+                    />
+                  </div>
+
+                  <Button type="submit" className="w-full rounded-xl" data-testid="submit-student-button">
+                    Öğrenci Ekle
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+
             <Button
               onClick={handleRandomPick}
               data-testid="random-pick-button"
