@@ -38,41 +38,78 @@ const GradeEntry = () => {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!formData.student_id || !formData.grade_value) {
-      toast.error('Lütfen tüm alanları doldurun');
-      return;
-    }
-
-    try {
-      await axios.post(`${API}/grades`, {
-        student_id: formData.student_id,
-        grade_type: formData.grade_type,
-        grade_number: parseInt(formData.grade_number),
-        grade_value: parseFloat(formData.grade_value)
-      });
-      toast.success('Not başarıyla eklendi');
-      setIsDialogOpen(false);
-      setFormData({
-        student_id: '',
-        grade_type: 'Yazılı',
-        grade_number: 1,
-        grade_value: ''
-      });
-      fetchData();
-    } catch (error) {
-      console.error('Not eklenirken hata:', error);
-      toast.error('Not eklenemedi');
-    }
-  };
-
   const calculateAverage = (grades) => {
     if (grades.length === 0) return '-';
     const sum = grades.reduce((acc, grade) => acc + grade.grade_value, 0);
     return (sum / grades.length).toFixed(2);
   };
+
+  const handleCellClick = (studentId, gradeType, gradeNumber, currentValue) => {
+    setEditingCell({ studentId, gradeType, gradeNumber });
+    setEditValue(currentValue || '');
+  };
+
+  const handleInputChange = (e) => {
+    const value = e.target.value;
+    // Only allow numbers and one decimal point
+    if (value === '' || /^\d*\.?\d*$/.test(value)) {
+      setEditValue(value);
+    }
+  };
+
+  const handleSaveGrade = async () => {
+    if (!editingCell) return;
+    
+    const gradeValue = parseFloat(editValue);
+    
+    if (editValue === '') {
+      // If empty, just close the cell
+      setEditingCell(null);
+      setEditValue('');
+      return;
+    }
+    
+    if (isNaN(gradeValue) || gradeValue < 0 || gradeValue > 100) {
+      toast.error('Not 0-100 arası olmalıdır');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/grades`, {
+        student_id: editingCell.studentId,
+        grade_type: editingCell.gradeType,
+        grade_number: editingCell.gradeNumber,
+        grade_value: gradeValue
+      });
+      toast.success('Not kaydedildi');
+      setEditingCell(null);
+      setEditValue('');
+      fetchData();
+    } catch (error) {
+      console.error('Not kaydedilirken hata:', error);
+      toast.error('Not kaydedilemedi');
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      handleSaveGrade();
+    } else if (e.key === 'Escape') {
+      setEditingCell(null);
+      setEditValue('');
+    }
+  };
+
+  const handleBlur = () => {
+    handleSaveGrade();
+  };
+
+  useEffect(() => {
+    if (editingCell && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [editingCell]);
 
   if (loading) {
     return (
