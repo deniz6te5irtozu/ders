@@ -230,6 +230,48 @@ const Reports = () => {
                   </Button>
                 </div>
               </div>
+
+              {/* Counseling Report Card */}
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/50">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                    <FileText className="w-8 h-8 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-bold text-slate-800">Görüşme Kayıtları</h3>
+                    <p className="text-slate-500 text-sm">Öğrenci ve veli görüşmeleri</p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="classroom-counseling">Sınıf Seçin</Label>
+                    <Select value={selectedClassroom || "all"} onValueChange={setSelectedClassroom}>
+                      <SelectTrigger data-testid="classroom-select-counseling">
+                        <SelectValue placeholder="Tüm Sınıflar" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tüm Sınıflar</SelectItem>
+                        {classrooms.map((classroom) => (
+                          <SelectItem key={classroom.id} value={classroom.id}>
+                            {classroom.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <Button
+                    onClick={handleCounselingReport}
+                    disabled={loading}
+                    data-testid="download-counseling-button"
+                    className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    {loading ? 'İndiriliyor...' : 'PDF İndir'}
+                  </Button>
+                </div>
+              </div>
             </div>
           </TabsContent>
 
