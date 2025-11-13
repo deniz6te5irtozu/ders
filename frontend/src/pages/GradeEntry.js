@@ -48,7 +48,7 @@ const GradeEntry = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!formData.student_id || !formData.grade_value || !formData.grade_date) {
+    if (!formData.student_id || !formData.grade_value) {
       toast.error('Lütfen tüm alanları doldurun');
       return;
     }
@@ -57,24 +57,28 @@ const GradeEntry = () => {
       await axios.post(`${API}/grades`, {
         student_id: formData.student_id,
         grade_type: formData.grade_type,
-        grade_date: formData.grade_date,
-        grade_value: parseFloat(formData.grade_value),
-        description: formData.description
+        grade_number: parseInt(formData.grade_number),
+        grade_value: parseFloat(formData.grade_value)
       });
       toast.success('Not başarıyla eklendi');
       setIsDialogOpen(false);
       setFormData({
         student_id: '',
         grade_type: 'Yazılı',
-        grade_date: '',
-        grade_value: '',
-        description: ''
+        grade_number: 1,
+        grade_value: ''
       });
       fetchData();
     } catch (error) {
       console.error('Not eklenirken hata:', error);
       toast.error('Not eklenemedi');
     }
+  };
+
+  const calculateAverage = (grades) => {
+    if (grades.length === 0) return '-';
+    const sum = grades.reduce((acc, grade) => acc + grade.grade_value, 0);
+    return (sum / grades.length).toFixed(2);
   };
 
   if (loading) {
