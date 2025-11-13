@@ -607,7 +607,7 @@ async def get_student_detail_report(student_id: str):
         
         # Create two columns for counseling notes
         # Student counseling data
-        student_data = [['Tarih', 'Öğrenci Görüşmesi']]
+        student_data = [['Tarih', 'Ogrenci Gorusmesi']]
         for record in student_counseling:
             notes_text = record['notes'].replace('\n', '<br/>')
             student_data.append([
