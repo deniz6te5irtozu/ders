@@ -133,92 +133,18 @@ const GradeEntry = () => {
               <ArrowLeft className="w-4 h-4 mr-2" />
               Ana Sayfa
             </Button>
-            <h1 className="text-4xl lg:text-5xl font-bold" style={{
-              background: 'linear-gradient(135deg, #0891b2 0%, #059669 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text'
-            }}>
-              Not Girişi
-            </h1>
+            <div>
+              <h1 className="text-4xl lg:text-5xl font-bold" style={{
+                background: 'linear-gradient(135deg, #0891b2 0%, #059669 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text'
+              }}>
+                Not Girişi
+              </h1>
+              <p className="text-slate-500 text-sm mt-1">Hücreye tıklayarak not girin</p>
+            </div>
           </div>
-
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button data-testid="add-grade-button" className="rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-700 hover:to-emerald-700">
-                <Plus className="w-4 h-4 mr-2" />
-                Not Ekle
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
-              <DialogHeader>
-                <DialogTitle>Yeni Not Ekle</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4" data-testid="grade-form">
-                <div>
-                  <Label htmlFor="student">Öğrenci</Label>
-                  <Select value={formData.student_id} onValueChange={(value) => setFormData({...formData, student_id: value})}>
-                    <SelectTrigger data-testid="student-select">
-                      <SelectValue placeholder="Öğrenci seçin" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {students.map((student) => (
-                        <SelectItem key={student.id} value={student.id}>
-                          {student.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="grade_type">Not Tipi</Label>
-                  <Select value={formData.grade_type} onValueChange={(value) => setFormData({...formData, grade_type: value})}>
-                    <SelectTrigger data-testid="grade-type-select">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Yazılı">Yazılı</SelectItem>
-                      <SelectItem value="Performans">Performans</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="grade_number">Sınav/Performans Numarası</Label>
-                  <Select value={formData.grade_number.toString()} onValueChange={(value) => setFormData({...formData, grade_number: parseInt(value)})}>
-                    <SelectTrigger data-testid="grade-number-select">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1">1. {formData.grade_type}</SelectItem>
-                      <SelectItem value="2">2. {formData.grade_type}</SelectItem>
-                      <SelectItem value="3">3. {formData.grade_type}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="grade_value">Not</Label>
-                  <Input
-                    id="grade_value"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    value={formData.grade_value}
-                    onChange={(e) => setFormData({...formData, grade_value: e.target.value})}
-                    data-testid="grade-value-input"
-                    placeholder="0-100 arası"
-                  />
-                </div>
-
-                <Button type="submit" className="w-full rounded-xl" data-testid="submit-grade-button">
-                  Not Ekle
-                </Button>
-              </form>
-            </DialogContent>
-          </Dialog>
         </div>
 
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden">
