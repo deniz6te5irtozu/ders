@@ -190,7 +190,7 @@ const ClassList = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-blue-50 to-emerald-50">
       <div className="app-container py-8">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
             <Button
               onClick={() => navigate('/')}
@@ -212,6 +212,38 @@ const ClassList = () => {
           </div>
 
           <div className="flex gap-3">
+            <Dialog open={isAddClassroomOpen} onOpenChange={setIsAddClassroomOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  data-testid="add-classroom-button"
+                  className="rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700"
+                >
+                  <School className="w-4 h-4 mr-2" />
+                  Sınıf Ekle
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[400px]">
+                <DialogHeader>
+                  <DialogTitle>Yeni Sınıf Ekle</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleAddClassroom} className="space-y-4" data-testid="add-classroom-form">
+                  <div>
+                    <Label htmlFor="classroom_name">Sınıf Adı</Label>
+                    <Input
+                      id="classroom_name"
+                      value={classroomName}
+                      onChange={(e) => setClassroomName(e.target.value)}
+                      data-testid="classroom-name-input"
+                      placeholder="Örn: 5-A, 6-B"
+                      required
+                    />
+                  </div>
+                  <Button type="submit" className="w-full rounded-xl" data-testid="submit-classroom-button">
+                    Sınıf Ekle
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
               <DialogTrigger asChild>
                 <Button
