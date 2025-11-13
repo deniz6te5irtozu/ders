@@ -52,6 +52,7 @@ class Student(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
+    school_number: Optional[str] = None
     classroom_id: Optional[str] = None
     tc_no: Optional[str] = None
     birth_date: Optional[str] = None
@@ -62,6 +63,17 @@ class Student(BaseModel):
 
 class StudentCreate(BaseModel):
     name: str
+    school_number: Optional[str] = None
+    classroom_id: Optional[str] = None
+    tc_no: Optional[str] = None
+    birth_date: Optional[str] = None
+    parent_name: Optional[str] = None
+    parent_occupation: Optional[str] = None
+    parent_phone: Optional[str] = None
+
+class StudentUpdate(BaseModel):
+    name: Optional[str] = None
+    school_number: Optional[str] = None
     classroom_id: Optional[str] = None
     tc_no: Optional[str] = None
     birth_date: Optional[str] = None
