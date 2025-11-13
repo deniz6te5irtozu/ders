@@ -145,6 +145,7 @@ const ClassList = () => {
       setIsAddDialogOpen(false);
       setFormData({
         name: '',
+        classroom_id: '',
         tc_no: '',
         birth_date: '',
         parent_name: '',
@@ -155,6 +156,26 @@ const ClassList = () => {
     } catch (error) {
       console.error('Öğrenci eklenirken hata:', error);
       toast.error('Öğrenci eklenemedi');
+    }
+  };
+
+  const handleAddClassroom = async (e) => {
+    e.preventDefault();
+    
+    if (!classroomName) {
+      toast.error('Sınıf adı zorunludur');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/classrooms`, { name: classroomName });
+      toast.success('Sınıf başarıyla eklendi');
+      setIsAddClassroomOpen(false);
+      setClassroomName('');
+      fetchClassrooms();
+    } catch (error) {
+      console.error('Sınıf eklenirken hata:', error);
+      toast.error('Sınıf eklenemedi');
     }
   };
 
