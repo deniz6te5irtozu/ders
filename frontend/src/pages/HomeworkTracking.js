@@ -189,6 +189,51 @@ const HomeworkTracking = () => {
                 </div>
 
                 <div>
+                  <Label htmlFor="classroom">Sınıf (Opsiyonel)</Label>
+                  <Select value={formData.classroom_id} onValueChange={(value) => setFormData({...formData, classroom_id: value})}>
+                    <SelectTrigger data-testid="homework-classroom-select">
+                      <SelectValue placeholder="Tüm sınıflara ata" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Tüm Sınıflar</SelectItem>
+                      {classrooms.map((classroom) => (
+                        <SelectItem key={classroom.id} value={classroom.id}>
+                          {classroom.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="evaluation_type">Değerlendirme Tipi</Label>
+                  <Select value={formData.evaluation_type} onValueChange={(value) => setFormData({...formData, evaluation_type: value})}>
+                    <SelectTrigger data-testid="evaluation-type-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="simple">Basit (Yaptı/Yapmadı)</SelectItem>
+                      <SelectItem value="detailed">Detaylı (Soru Sayısı)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {formData.evaluation_type === 'detailed' && (
+                  <div>
+                    <Label htmlFor="total_questions">Toplam Soru Sayısı</Label>
+                    <Input
+                      id="total_questions"
+                      type="number"
+                      min="1"
+                      value={formData.total_questions}
+                      onChange={(e) => setFormData({...formData, total_questions: e.target.value})}
+                      data-testid="total-questions-input"
+                      placeholder="Örn: 20"
+                    />
+                  </div>
+                )}
+
+                <div>
                   <Label htmlFor="description">Açıklama (Opsiyonel)</Label>
                   <Textarea
                     id="description"
