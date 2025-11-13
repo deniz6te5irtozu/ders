@@ -74,14 +74,26 @@ const HomeworkTracking = () => {
       return;
     }
 
+    if (formData.evaluation_type === 'detailed' && !formData.total_questions) {
+      toast.error('Lütfen toplam soru sayısını girin');
+      return;
+    }
+
     try {
-      await axios.post(`${API}/homeworks`, formData);
+      const payload = {
+        ...formData,
+        total_questions: formData.evaluation_type === 'detailed' ? parseInt(formData.total_questions) : null
+      };
+      await axios.post(`${API}/homeworks`, payload);
       toast.success('Ödev başarıyla oluşturuldu');
       setIsDialogOpen(false);
       setFormData({
         title: '',
         description: '',
-        homework_date: ''
+        homework_date: '',
+        classroom_id: '',
+        evaluation_type: 'simple',
+        total_questions: ''
       });
       fetchData();
     } catch (error) {
