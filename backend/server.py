@@ -442,7 +442,7 @@ async def get_plus_minus_report(classroom_id: Optional[str] = None):
             alignment=TA_CENTER
         )
         
-        title = Paragraph(f"Artı/Eksi Listesi - {classroom_name}", title_style)
+        title = Paragraph(f"Arti/Eksi Listesi - {classroom_name}", title_style)
         elements.append(title)
         elements.append(Spacer(1, 0.5*cm))
         
