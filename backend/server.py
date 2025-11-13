@@ -193,11 +193,12 @@ async def upload_students(file: UploadFile = File(...)):
         contents = await file.read()
         df = pd.read_excel(io.BytesIO(contents))
         
-        # Expected columns: Öğrenci Adı, TC No, Doğum Tarihi, Veli Adı, Veli Mesleği, Veli Telefonu
+        # Expected columns: Okul No, Öğrenci Adı, TC No, Doğum Tarihi, Veli Adı, Veli Mesleği, Veli Telefonu
         students = []
         for _, row in df.iterrows():
             student = Student(
                 name=str(row.get('Öğrenci Adı', row.get('Ad', ''))),
+                school_number=str(row.get('Okul No', '')) if pd.notna(row.get('Okul No')) else None,
                 tc_no=str(row.get('TC No', '')) if pd.notna(row.get('TC No')) else None,
                 birth_date=str(row.get('Doğum Tarihi', '')) if pd.notna(row.get('Doğum Tarihi')) else None,
                 parent_name=str(row.get('Veli Adı', '')) if pd.notna(row.get('Veli Adı')) else None,
