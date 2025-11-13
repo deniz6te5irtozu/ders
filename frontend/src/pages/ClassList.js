@@ -124,12 +124,43 @@ const ClassList = () => {
 
     try {
       const response = await axios.get(`${API}/students/random/pick`);
-      toast.success(`Seçilen öğrenci: ${response.data.name}`, {
-        duration: 5000
+      setRandomStudent(response.data);
+      setIsRandomStudentOpen(true);
+      
+      // Fetch current score for the random student
+      const scoreResponse = await axios.get(`${API}/plus-minus/${response.data.id}`);
+      setRandomStudent({
+        ...response.data,
+        score: scoreResponse.data
       });
     } catch (error) {
       console.error('Rastgele seçim hatası:', error);
       toast.error('Öğrenci seçilemedi');
+    }
+  };
+
+  const handleRandomStudentPlusMinus = async (value) => {
+    if (!randomStudent) return;
+    
+    try {
+      await axios.post(`${API}/plus-minus`, {
+        student_id: randomStudent.id,
+        value: value
+      });
+      toast.success(value > 0 ? 'Artı eklendi' : 'Eksi eklendi');
+      
+      // Update score
+      const scoreResponse = await axios.get(`${API}/plus-minus/${randomStudent.id}`);
+      setRandomStudent({
+        ...randomStudent,
+        score: scoreResponse.data
+      });
+      
+      // Refresh main list
+      fetchScores();
+    } catch (error) {
+      console.error('Puan eklenirken hata:', error);
+      toast.error('İşlem başarısız');
     }
   };
 
