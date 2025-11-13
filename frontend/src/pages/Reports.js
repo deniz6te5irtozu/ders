@@ -137,7 +137,7 @@ const Reports = () => {
           </TabsList>
 
           <TabsContent value="class">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {/* Plus/Minus Report Card */}
               <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/50">
                 <div className="flex items-center gap-4 mb-6">
