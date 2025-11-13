@@ -27,6 +27,7 @@ const ClassList = () => {
   const [classroomName, setClassroomName] = useState('');
   const [formData, setFormData] = useState({
     name: '',
+    school_number: '',
     classroom_id: '',
     tc_no: '',
     birth_date: '',
@@ -34,6 +35,8 @@ const ClassList = () => {
     parent_occupation: '',
     parent_phone: ''
   });
+  const [editingStudent, setEditingStudent] = useState(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   useEffect(() => {
     fetchClassrooms();
