@@ -17,6 +17,7 @@ const API = `${BACKEND_URL}/api`;
 const HomeworkTracking = () => {
   const navigate = useNavigate();
   const [students, setStudents] = useState([]);
+  const [classrooms, setClassrooms] = useState([]);
   const [homeworks, setHomeworks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -25,7 +26,10 @@ const HomeworkTracking = () => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    homework_date: ''
+    homework_date: '',
+    classroom_id: '',
+    evaluation_type: 'simple',
+    total_questions: ''
   });
 
   useEffect(() => {
