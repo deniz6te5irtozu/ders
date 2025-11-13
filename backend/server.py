@@ -414,6 +414,277 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# PDF Reports
+@api_router.get("/reports/plus-minus")
+async def get_plus_minus_report(classroom_id: Optional[str] = None):
+    """Generate PDF report for plus/minus scores"""
+    try:
+        # Get students
+        query = {"classroom_id": classroom_id} if classroom_id else {}
+        students = await db.students.find(query, {"_id": 0}).to_list(1000)
+        
+        # Get classroom name
+        classroom_name = "Tüm Sınıflar"
+        if classroom_id:
+            classroom = await db.classrooms.find_one({"id": classroom_id}, {"_id": 0})
+            if classroom:
+                classroom_name = classroom['name']
+        
+        # Get scores for each student
+        scores_data = []
+        for student in students:
+            records = await db.plus_minus.find({"student_id": student['id']}, {"_id": 0}).to_list(1000)
+            total = sum(record['value'] for record in records)
+            plus_count = sum(1 for record in records if record['value'] > 0)
+            minus_count = sum(1 for record in records if record['value'] < 0)
+            scores_data.append([
+                student['name'],
+                str(plus_count),
+                str(minus_count),
+                str(total)
+            ])
+        
+        # Create PDF
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=A4)
+        elements = []
+        
+        # Title
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            'CustomTitle',
+            parent=styles['Heading1'],
+            fontSize=16,
+            textColor=colors.HexColor('#0891b2'),
+            spaceAfter=30,
+            alignment=TA_CENTER
+        )
+        
+        title = Paragraph(f"Artı/Eksi Listesi - {classroom_name}", title_style)
+        elements.append(title)
+        elements.append(Spacer(1, 0.5*cm))
+        
+        # Table
+        table_data = [['Öğrenci Adı', 'Artı', 'Eksi', 'Toplam']]
+        table_data.extend(scores_data)
+        
+        table = Table(table_data, colWidths=[8*cm, 3*cm, 3*cm, 3*cm])
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0891b2')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ]))
+        
+        elements.append(table)
+        doc.build(elements)
+        
+        buffer.seek(0)
+        return StreamingResponse(
+            buffer,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=arti_eksi_{classroom_name}.pdf"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/reports/grades")
+async def get_grades_report(classroom_id: Optional[str] = None):
+    """Generate PDF report for grades"""
+    try:
+        # Get students
+        query = {"classroom_id": classroom_id} if classroom_id else {}
+        students = await db.students.find(query, {"_id": 0}).to_list(1000)
+        
+        # Get classroom name
+        classroom_name = "Tüm Sınıflar"
+        if classroom_id:
+            classroom = await db.classrooms.find_one({"id": classroom_id}, {"_id": 0})
+            if classroom:
+                classroom_name = classroom['name']
+        
+        # Get grades for each student
+        grades_data = []
+        for student in students:
+            grades = await db.grades.find({"student_id": student['id']}, {"_id": 0}).to_list(1000)
+            
+            # Sort grades
+            yazili_grades = [g for g in grades if g['grade_type'] == 'Yazılı']
+            perf_grades = [g for g in grades if g['grade_type'] == 'Performans']
+            
+            y1 = next((g['grade_value'] for g in yazili_grades if g['grade_number'] == 1), '-')
+            y2 = next((g['grade_value'] for g in yazili_grades if g['grade_number'] == 2), '-')
+            y3 = next((g['grade_value'] for g in yazili_grades if g['grade_number'] == 3), '-')
+            p1 = next((g['grade_value'] for g in perf_grades if g['grade_number'] == 1), '-')
+            p2 = next((g['grade_value'] for g in perf_grades if g['grade_number'] == 2), '-')
+            p3 = next((g['grade_value'] for g in perf_grades if g['grade_number'] == 3), '-')
+            
+            # Calculate average
+            all_grades = yazili_grades + perf_grades
+            avg = '-'
+            if all_grades:
+                total = sum(g['grade_value'] for g in all_grades)
+                avg = f"{total / len(all_grades):.2f}"
+            
+            grades_data.append([
+                student['name'],
+                str(y1) if y1 != '-' else '-',
+                str(y2) if y2 != '-' else '-',
+                str(y3) if y3 != '-' else '-',
+                str(p1) if p1 != '-' else '-',
+                str(p2) if p2 != '-' else '-',
+                str(p3) if p3 != '-' else '-',
+                avg
+            ])
+        
+        # Create PDF
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=landscape(A4))
+        elements = []
+        
+        # Title
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            'CustomTitle',
+            parent=styles['Heading1'],
+            fontSize=16,
+            textColor=colors.HexColor('#0891b2'),
+            spaceAfter=30,
+            alignment=TA_CENTER
+        )
+        
+        title = Paragraph(f"Not Listesi - {classroom_name}", title_style)
+        elements.append(title)
+        elements.append(Spacer(1, 0.5*cm))
+        
+        # Table
+        table_data = [['Öğrenci', '1.Y', '2.Y', '3.Y', '1.P', '2.P', '3.P', 'Ort.']]
+        table_data.extend(grades_data)
+        
+        table = Table(table_data, colWidths=[6*cm, 2*cm, 2*cm, 2*cm, 2*cm, 2*cm, 2*cm, 2.5*cm])
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0891b2')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black)
+        ]))
+        
+        elements.append(table)
+        doc.build(elements)
+        
+        buffer.seek(0)
+        return StreamingResponse(
+            buffer,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=not_listesi_{classroom_name}.pdf"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/reports/student-detail")
+async def get_student_detail_report(student_id: str):
+    """Generate PDF report for student counseling notes"""
+    try:
+        # Get student
+        student = await db.students.find_one({"id": student_id}, {"_id": 0})
+        if not student:
+            raise HTTPException(status_code=404, detail="Öğrenci bulunamadı")
+        
+        # Get counseling records
+        counseling = await db.counseling.find({"student_id": student_id}, {"_id": 0}).to_list(1000)
+        student_counseling = [c for c in counseling if c['counseling_type'] == 'Öğrenci']
+        parent_counseling = [c for c in counseling if c['counseling_type'] == 'Veli']
+        
+        # Create PDF
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=landscape(A4), topMargin=2*cm, bottomMargin=2*cm)
+        elements = []
+        
+        # Title
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            'CustomTitle',
+            parent=styles['Heading1'],
+            fontSize=16,
+            textColor=colors.HexColor('#0891b2'),
+            spaceAfter=20,
+            alignment=TA_CENTER
+        )
+        
+        title = Paragraph(f"Öğrenci Detay Raporu - {student['name']}", title_style)
+        elements.append(title)
+        elements.append(Spacer(1, 0.3*cm))
+        
+        # Create two columns for counseling notes
+        # Student counseling data
+        student_data = [['Tarih', 'Öğrenci Görüşmesi']]
+        for record in student_counseling:
+            notes_text = record['notes'].replace('\n', '<br/>')
+            student_data.append([
+                record['counseling_date'],
+                Paragraph(notes_text, styles['Normal'])
+            ])
+        
+        # Parent counseling data
+        parent_data = [['Tarih', 'Veli Görüşmesi']]
+        for record in parent_counseling:
+            notes_text = record['notes'].replace('\n', '<br/>')
+            parent_data.append([
+                record['counseling_date'],
+                Paragraph(notes_text, styles['Normal'])
+            ])
+        
+        # Make equal length
+        max_len = max(len(student_data), len(parent_data))
+        while len(student_data) < max_len:
+            student_data.append(['', ''])
+        while len(parent_data) < max_len:
+            parent_data.append(['', ''])
+        
+        # Combine data side by side
+        combined_data = [['Tarih', 'Öğrenci Görüşmesi', 'Tarih', 'Veli Görüşmesi']]
+        for i in range(1, max_len):
+            combined_data.append([
+                student_data[i][0] if i < len(student_data) else '',
+                student_data[i][1] if i < len(student_data) else '',
+                parent_data[i][0] if i < len(parent_data) else '',
+                parent_data[i][1] if i < len(parent_data) else ''
+            ])
+        
+        table = Table(combined_data, colWidths=[3*cm, 9*cm, 3*cm, 9*cm])
+        table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (1, 0), colors.HexColor('#0891b2')),
+            ('BACKGROUND', (2, 0), (3, 0), colors.HexColor('#059669')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 11),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP')
+        ]))
+        
+        elements.append(table)
+        doc.build(elements)
+        
+        buffer.seek(0)
+        return StreamingResponse(
+            buffer,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=ogrenci_detay_{student['name']}.pdf"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
