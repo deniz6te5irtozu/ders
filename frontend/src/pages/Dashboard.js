@@ -62,7 +62,7 @@ const Dashboard = () => {
           <p className="text-lg text-slate-600">Öğrenci yönetimi ve takip sistemi</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {navigationCards.map((card, index) => {
             const Icon = card.icon;
             return (
