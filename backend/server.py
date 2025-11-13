@@ -28,10 +28,20 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 # Models
+class Classroom(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ClassroomCreate(BaseModel):
+    name: str
+
 class Student(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
+    classroom_id: Optional[str] = None
     tc_no: Optional[str] = None
     birth_date: Optional[str] = None
     parent_name: Optional[str] = None
@@ -41,6 +51,7 @@ class Student(BaseModel):
 
 class StudentCreate(BaseModel):
     name: str
+    classroom_id: Optional[str] = None
     tc_no: Optional[str] = None
     birth_date: Optional[str] = None
     parent_name: Optional[str] = None
