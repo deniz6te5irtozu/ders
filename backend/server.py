@@ -447,7 +447,7 @@ async def get_plus_minus_report(classroom_id: Optional[str] = None):
         elements.append(Spacer(1, 0.5*cm))
         
         # Table
-        table_data = [['Öğrenci Adı', 'Artı', 'Eksi', 'Toplam']]
+        table_data = [['Ogrenci Adi', 'Arti', 'Eksi', 'Toplam']]
         table_data.extend(scores_data)
         
         table = Table(table_data, colWidths=[8*cm, 3*cm, 3*cm, 3*cm])
