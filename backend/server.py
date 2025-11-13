@@ -836,6 +836,248 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Excel Reports
+@api_router.get("/reports/excel/plus-minus")
+async def get_plus_minus_excel(classroom_id: Optional[str] = None):
+    """Generate Excel report for plus/minus scores"""
+    try:
+        # Get students
+        query = {"classroom_id": classroom_id} if classroom_id else {}
+        students = await db.students.find(query, {"_id": 0}).to_list(1000)
+        
+        # Get classroom name
+        classroom_name = "Tum_Siniflar"
+        if classroom_id:
+            classroom = await db.classrooms.find_one({"id": classroom_id}, {"_id": 0})
+            if classroom:
+                classroom_name = classroom['name']
+        
+        # Create workbook
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Arti-Eksi Listesi"
+        
+        # Header style
+        header_font = Font(bold=True, color="FFFFFF", size=12)
+        header_fill = PatternFill(start_color="0891B2", end_color="0891B2", fill_type="solid")
+        header_alignment = Alignment(horizontal="center", vertical="center")
+        
+        # Headers
+        headers = ['Ogrenci Adi', 'Arti', 'Eksi', 'Toplam']
+        for col, header in enumerate(headers, 1):
+            cell = ws.cell(row=1, column=col, value=header)
+            cell.font = header_font
+            cell.fill = header_fill
+            cell.alignment = header_alignment
+        
+        # Data
+        for row_idx, student in enumerate(students, 2):
+            records = await db.plus_minus.find({"student_id": student['id']}, {"_id": 0}).to_list(1000)
+            total = sum(record['value'] for record in records)
+            plus_count = sum(1 for record in records if record['value'] > 0)
+            minus_count = sum(1 for record in records if record['value'] < 0)
+            
+            ws.cell(row=row_idx, column=1, value=student['name'])
+            ws.cell(row=row_idx, column=2, value=plus_count)
+            ws.cell(row=row_idx, column=3, value=minus_count)
+            ws.cell(row=row_idx, column=4, value=total)
+        
+        # Adjust column widths
+        ws.column_dimensions['A'].width = 30
+        ws.column_dimensions['B'].width = 10
+        ws.column_dimensions['C'].width = 10
+        ws.column_dimensions['D'].width = 10
+        
+        # Save to buffer
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            buffer,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f"attachment; filename=arti_eksi_{classroom_name}.xlsx"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/reports/excel/grades")
+async def get_grades_excel(classroom_id: Optional[str] = None):
+    """Generate Excel report for grades"""
+    try:
+        # Get students
+        query = {"classroom_id": classroom_id} if classroom_id else {}
+        students = await db.students.find(query, {"_id": 0}).to_list(1000)
+        
+        # Get classroom name
+        classroom_name = "Tum_Siniflar"
+        if classroom_id:
+            classroom = await db.classrooms.find_one({"id": classroom_id}, {"_id": 0})
+            if classroom:
+                classroom_name = classroom['name']
+        
+        # Create workbook
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Not Listesi"
+        
+        # Header style
+        header_font = Font(bold=True, color="FFFFFF", size=12)
+        header_fill = PatternFill(start_color="0891B2", end_color="0891B2", fill_type="solid")
+        header_alignment = Alignment(horizontal="center", vertical="center")
+        
+        # Headers
+        headers = ['Ogrenci Adi', '1. Yazili', '2. Yazili', '3. Yazili', '1. Perf.', '2. Perf.', '3. Perf.', 'Ortalama']
+        for col, header in enumerate(headers, 1):
+            cell = ws.cell(row=1, column=col, value=header)
+            cell.font = header_font
+            cell.fill = header_fill
+            cell.alignment = header_alignment
+        
+        # Data
+        for row_idx, student in enumerate(students, 2):
+            grades = await db.grades.find({"student_id": student['id']}, {"_id": 0}).to_list(1000)
+            
+            yazili_grades = [g for g in grades if g['grade_type'] == 'Yazılı']
+            perf_grades = [g for g in grades if g['grade_type'] == 'Performans']
+            
+            y1 = next((g['grade_value'] for g in yazili_grades if g['grade_number'] == 1), None)
+            y2 = next((g['grade_value'] for g in yazili_grades if g['grade_number'] == 2), None)
+            y3 = next((g['grade_value'] for g in yazili_grades if g['grade_number'] == 3), None)
+            p1 = next((g['grade_value'] for g in perf_grades if g['grade_number'] == 1), None)
+            p2 = next((g['grade_value'] for g in perf_grades if g['grade_number'] == 2), None)
+            p3 = next((g['grade_value'] for g in perf_grades if g['grade_number'] == 3), None)
+            
+            # Calculate average
+            all_grades = yazili_grades + perf_grades
+            avg = None
+            if all_grades:
+                total = sum(g['grade_value'] for g in all_grades)
+                avg = round(total / len(all_grades), 2)
+            
+            ws.cell(row=row_idx, column=1, value=student['name'])
+            ws.cell(row=row_idx, column=2, value=y1)
+            ws.cell(row=row_idx, column=3, value=y2)
+            ws.cell(row=row_idx, column=4, value=y3)
+            ws.cell(row=row_idx, column=5, value=p1)
+            ws.cell(row=row_idx, column=6, value=p2)
+            ws.cell(row=row_idx, column=7, value=p3)
+            ws.cell(row=row_idx, column=8, value=avg)
+        
+        # Adjust column widths
+        ws.column_dimensions['A'].width = 25
+        for col in ['B', 'C', 'D', 'E', 'F', 'G', 'H']:
+            ws.column_dimensions[col].width = 12
+        
+        # Save to buffer
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            buffer,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f"attachment; filename=not_listesi_{classroom_name}.xlsx"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/reports/excel/counseling")
+async def get_counseling_excel(classroom_id: Optional[str] = None):
+    """Generate Excel report for counseling notes"""
+    try:
+        # Get students
+        query = {"classroom_id": classroom_id} if classroom_id else {}
+        students = await db.students.find(query, {"_id": 0}).to_list(1000)
+        
+        # Get classroom name
+        classroom_name = "Tum_Siniflar"
+        if classroom_id:
+            classroom = await db.classrooms.find_one({"id": classroom_id}, {"_id": 0})
+            if classroom:
+                classroom_name = classroom['name']
+        
+        # Create workbook
+        wb = Workbook()
+        
+        # Student Counseling Sheet
+        ws1 = wb.active
+        ws1.title = "Ogrenci Gorusmeleri"
+        
+        # Header style
+        header_font = Font(bold=True, color="FFFFFF", size=12)
+        header_fill_student = PatternFill(start_color="0891B2", end_color="0891B2", fill_type="solid")
+        header_alignment = Alignment(horizontal="center", vertical="center")
+        
+        # Headers for student counseling
+        headers = ['Ogrenci Adi', 'Tarih', 'Gorusme Notlari']
+        for col, header in enumerate(headers, 1):
+            cell = ws1.cell(row=1, column=col, value=header)
+            cell.font = header_font
+            cell.fill = header_fill_student
+            cell.alignment = header_alignment
+        
+        # Student counseling data
+        row_idx = 2
+        for student in students:
+            counseling = await db.counseling.find({
+                "student_id": student['id'],
+                "counseling_type": "Öğrenci"
+            }, {"_id": 0}).to_list(1000)
+            
+            for record in counseling:
+                ws1.cell(row=row_idx, column=1, value=student['name'])
+                ws1.cell(row=row_idx, column=2, value=record['counseling_date'])
+                ws1.cell(row=row_idx, column=3, value=record['notes'])
+                row_idx += 1
+        
+        ws1.column_dimensions['A'].width = 25
+        ws1.column_dimensions['B'].width = 15
+        ws1.column_dimensions['C'].width = 60
+        
+        # Parent Counseling Sheet
+        ws2 = wb.create_sheet("Veli Gorusmeleri")
+        
+        header_fill_parent = PatternFill(start_color="059669", end_color="059669", fill_type="solid")
+        
+        # Headers for parent counseling
+        for col, header in enumerate(headers, 1):
+            cell = ws2.cell(row=1, column=col, value=header)
+            cell.font = header_font
+            cell.fill = header_fill_parent
+            cell.alignment = header_alignment
+        
+        # Parent counseling data
+        row_idx = 2
+        for student in students:
+            counseling = await db.counseling.find({
+                "student_id": student['id'],
+                "counseling_type": "Veli"
+            }, {"_id": 0}).to_list(1000)
+            
+            for record in counseling:
+                ws2.cell(row=row_idx, column=1, value=student['name'])
+                ws2.cell(row=row_idx, column=2, value=record['counseling_date'])
+                ws2.cell(row=row_idx, column=3, value=record['notes'])
+                row_idx += 1
+        
+        ws2.column_dimensions['A'].width = 25
+        ws2.column_dimensions['B'].width = 15
+        ws2.column_dimensions['C'].width = 60
+        
+        # Save to buffer
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+        
+        return StreamingResponse(
+            buffer,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f"attachment; filename=gorusme_kayitlari_{classroom_name}.xlsx"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
