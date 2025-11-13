@@ -295,15 +295,32 @@ const HomeworkTracking = () => {
                     >
                       <div className="flex items-center justify-between w-full pr-4">
                         <div className="text-left">
-                          <h3 className="text-lg font-bold text-slate-800">{homework.title}</h3>
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-lg font-bold text-slate-800">{homework.title}</h3>
+                            <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                              homework.evaluation_type === 'simple' 
+                                ? 'bg-blue-100 text-blue-700' 
+                                : 'bg-purple-100 text-purple-700'
+                            }`}>
+                              {homework.evaluation_type === 'simple' ? 'Basit' : `${homework.total_questions} Soru`}
+                            </span>
+                          </div>
                           <p className="text-sm text-slate-500">{homework.homework_date}</p>
                           {homework.description && (
                             <p className="text-sm text-slate-600 mt-1">{homework.description}</p>
                           )}
                         </div>
-                        {homeworkSubmissions.length > 0 && (
+                        {homeworkSubmissions.length > 0 && homework.evaluation_type === 'simple' && (
                           <span className="text-sm font-medium text-cyan-600">
-                            {completedCount}/{students.length} tamamlandı
+                            {completedCount}/{homeworkSubmissions.length} tamamlandı
+                          </span>
+                        )}
+                        {homeworkSubmissions.length > 0 && homework.evaluation_type === 'detailed' && (
+                          <span className="text-sm font-medium text-purple-600">
+                            Ort: {Math.round(
+                              homeworkSubmissions.reduce((sum, s) => sum + (s.completed_questions || 0), 0) / 
+                              homeworkSubmissions.length
+                            )}/{homework.total_questions}
                           </span>
                         )}
                       </div>
