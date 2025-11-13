@@ -275,7 +275,7 @@ const HomeworkTracking = () => {
             <Accordion type="single" collapsible className="space-y-4" data-testid="homework-accordion">
               {homeworks.map((homework, index) => {
                 const homeworkSubmissions = submissions[homework.id] || [];
-                const completedCount = homeworkSubmissions.filter(s => s.status === 'Tam Yaptı').length;
+                const completedCount = homeworkSubmissions.filter(s => s.status === 'Yaptı').length;
                 
                 return (
                   <AccordionItem
