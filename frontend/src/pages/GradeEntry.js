@@ -196,9 +196,15 @@ const GradeEntry = () => {
             <table className="w-full" data-testid="grades-table">
               <thead className="bg-gradient-to-r from-cyan-600 to-emerald-600 text-white">
                 <tr>
-                  <th className="px-6 py-4 text-left font-semibold">Öğrenci Adı</th>
-                  <th className="px-6 py-4 text-center font-semibold">Yazılı Notları</th>
-                  <th className="px-6 py-4 text-center font-semibold">Performans Notları</th>
+                  <th className="px-4 py-4 text-left font-semibold">Öğrenci Adı</th>
+                  <th className="px-4 py-4 text-center font-semibold">1. Yazılı</th>
+                  <th className="px-4 py-4 text-center font-semibold">2. Yazılı</th>
+                  <th className="px-4 py-4 text-center font-semibold">3. Yazılı</th>
+                  <th className="px-4 py-4 text-center font-semibold bg-blue-700">Yazılı Ort.</th>
+                  <th className="px-4 py-4 text-center font-semibold">1. Perf.</th>
+                  <th className="px-4 py-4 text-center font-semibold">2. Perf.</th>
+                  <th className="px-4 py-4 text-center font-semibold">3. Perf.</th>
+                  <th className="px-4 py-4 text-center font-semibold bg-emerald-700">Perf. Ort.</th>
                 </tr>
               </thead>
               <tbody>
@@ -206,44 +212,87 @@ const GradeEntry = () => {
                   const yaziliGrades = item.grades.filter(g => g.grade_type === 'Yazılı');
                   const performansGrades = item.grades.filter(g => g.grade_type === 'Performans');
                   
+                  const yazili1 = yaziliGrades.find(g => g.grade_number === 1);
+                  const yazili2 = yaziliGrades.find(g => g.grade_number === 2);
+                  const yazili3 = yaziliGrades.find(g => g.grade_number === 3);
+                  
+                  const perf1 = performansGrades.find(g => g.grade_number === 1);
+                  const perf2 = performansGrades.find(g => g.grade_number === 2);
+                  const perf3 = performansGrades.find(g => g.grade_number === 3);
+                  
+                  const yaziliAvg = calculateAverage(yaziliGrades);
+                  const perfAvg = calculateAverage(performansGrades);
+                  
                   return (
                     <tr
                       key={item.student_id}
                       data-testid={`grade-row-${index}`}
                       className="border-b border-slate-200 hover:bg-cyan-50/50 transition-colors"
                     >
-                      <td className="px-6 py-4 font-medium text-slate-800">{item.student_name}</td>
-                      <td className="px-6 py-4">
-                        <div className="space-y-1">
-                          {yaziliGrades.length > 0 ? (
-                            yaziliGrades.map((grade, idx) => (
-                              <div key={idx} className="text-center">
-                                <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
-                                  {grade.grade_date}: {grade.grade_value}
-                                  {grade.description && ` (${grade.description})`}
-                                </span>
-                              </div>
-                            ))
-                          ) : (
-                            <div className="text-center text-slate-400 text-sm">Not girilmedi</div>
-                          )}
-                        </div>
+                      <td className="px-4 py-4 font-medium text-slate-800">{item.student_name}</td>
+                      <td className="px-4 py-4 text-center">
+                        {yazili1 ? (
+                          <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
+                            {yazili1.grade_value}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 text-sm">-</span>
+                        )}
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="space-y-1">
-                          {performansGrades.length > 0 ? (
-                            performansGrades.map((grade, idx) => (
-                              <div key={idx} className="text-center">
-                                <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-medium">
-                                  {grade.grade_date}: {grade.grade_value}
-                                  {grade.description && ` (${grade.description})`}
-                                </span>
-                              </div>
-                            ))
-                          ) : (
-                            <div className="text-center text-slate-400 text-sm">Not girilmedi</div>
-                          )}
-                        </div>
+                      <td className="px-4 py-4 text-center">
+                        {yazili2 ? (
+                          <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
+                            {yazili2.grade_value}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 text-sm">-</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        {yazili3 ? (
+                          <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
+                            {yazili3.grade_value}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 text-sm">-</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-center bg-blue-50">
+                        <span className="inline-block px-3 py-1 bg-blue-600 text-white rounded-lg text-sm font-bold">
+                          {yaziliAvg}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        {perf1 ? (
+                          <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-medium">
+                            {perf1.grade_value}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 text-sm">-</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        {perf2 ? (
+                          <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-medium">
+                            {perf2.grade_value}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 text-sm">-</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-center">
+                        {perf3 ? (
+                          <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-medium">
+                            {perf3.grade_value}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 text-sm">-</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-center bg-emerald-50">
+                        <span className="inline-block px-3 py-1 bg-emerald-600 text-white rounded-lg text-sm font-bold">
+                          {perfAvg}
+                        </span>
                       </td>
                     </tr>
                   );
