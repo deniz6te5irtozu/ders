@@ -156,11 +156,10 @@ const GradeEntry = () => {
                   <th className="px-4 py-4 text-center font-semibold">1. Yazılı</th>
                   <th className="px-4 py-4 text-center font-semibold">2. Yazılı</th>
                   <th className="px-4 py-4 text-center font-semibold">3. Yazılı</th>
-                  <th className="px-4 py-4 text-center font-semibold bg-blue-700">Yazılı Ort.</th>
                   <th className="px-4 py-4 text-center font-semibold">1. Perf.</th>
                   <th className="px-4 py-4 text-center font-semibold">2. Perf.</th>
                   <th className="px-4 py-4 text-center font-semibold">3. Perf.</th>
-                  <th className="px-4 py-4 text-center font-semibold bg-emerald-700">Perf. Ort.</th>
+                  <th className="px-4 py-4 text-center font-semibold bg-gradient-to-r from-purple-600 to-pink-600">Ortalama</th>
                 </tr>
               </thead>
               <tbody>
