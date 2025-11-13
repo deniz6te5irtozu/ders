@@ -122,6 +122,14 @@ async def root():
     return {"message": "Ders Takip Programı API"}
 
 # Students
+@api_router.post("/students", response_model=Student)
+async def create_student(input: StudentCreate):
+    student = Student(**input.model_dump())
+    doc = student.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.students.insert_one(doc)
+    return student
+
 @api_router.post("/students/upload")
 async def upload_students(file: UploadFile = File(...)):
     try:
