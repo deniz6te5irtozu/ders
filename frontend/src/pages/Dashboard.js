@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Users, GraduationCap, MessageSquare, ClipboardList } from 'lucide-react';
+import { BookOpen, Users, GraduationCap, MessageSquare, ClipboardList, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const Dashboard = () => {
