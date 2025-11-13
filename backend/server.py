@@ -114,12 +114,18 @@ class Homework(BaseModel):
     title: str
     description: Optional[str] = None
     homework_date: str
+    classroom_id: Optional[str] = None
+    evaluation_type: str = "simple"  # "simple" (Yaptı/Yapmadı) or "detailed" (Soru sayısı)
+    total_questions: Optional[int] = None  # For detailed evaluation
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class HomeworkCreate(BaseModel):
     title: str
     description: Optional[str] = None
     homework_date: str
+    classroom_id: Optional[str] = None
+    evaluation_type: str = "simple"
+    total_questions: Optional[int] = None
 
 class HomeworkSubmission(BaseModel):
     model_config = ConfigDict(extra="ignore")
