@@ -155,14 +155,17 @@ const GradeEntry = () => {
                 </div>
 
                 <div>
-                  <Label htmlFor="grade_date">Tarih</Label>
-                  <Input
-                    id="grade_date"
-                    type="date"
-                    value={formData.grade_date}
-                    onChange={(e) => setFormData({...formData, grade_date: e.target.value})}
-                    data-testid="grade-date-input"
-                  />
+                  <Label htmlFor="grade_number">Sınav/Performans Numarası</Label>
+                  <Select value={formData.grade_number.toString()} onValueChange={(value) => setFormData({...formData, grade_number: parseInt(value)})}>
+                    <SelectTrigger data-testid="grade-number-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">1. {formData.grade_type}</SelectItem>
+                      <SelectItem value="2">2. {formData.grade_type}</SelectItem>
+                      <SelectItem value="3">3. {formData.grade_type}</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>
@@ -177,17 +180,6 @@ const GradeEntry = () => {
                     onChange={(e) => setFormData({...formData, grade_value: e.target.value})}
                     data-testid="grade-value-input"
                     placeholder="0-100 arası"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="description">Açıklama (Opsiyonel)</Label>
-                  <Input
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => setFormData({...formData, description: e.target.value})}
-                    data-testid="description-input"
-                    placeholder="Ek açıklama"
                   />
                 </div>
 
