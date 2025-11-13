@@ -107,15 +107,6 @@ const Reports = () => {
     downloadPDF(endpoint, `gorusme_kayitlari_${classroomName}.pdf`);
   };
 
-  const handleCounselingReport = () => {
-    const classroom = classrooms.find(c => c.id === selectedClassroom);
-    const classroomName = classroom ? classroom.name : 'Tum_Siniflar';
-    const endpoint = (selectedClassroom && selectedClassroom !== 'all')
-      ? `${API}/reports/counseling?classroom_id=${selectedClassroom}`
-      : `${API}/reports/counseling`;
-    downloadPDF(endpoint, `gorusme_kayitlari_${classroomName}.pdf`);
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-blue-50 to-emerald-50">
       <div className="app-container py-8">
