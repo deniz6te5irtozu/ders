@@ -656,32 +656,24 @@ const ClassList = () => {
         </div>
 
         {/* Classroom Tabs */}
-        <div className="mb-6">
-          <Tabs value={selectedClassroom} onValueChange={setSelectedClassroom} className="w-full">
-            <TabsList className="bg-white/80 backdrop-blur-sm p-1 h-auto flex-wrap">
-              <TabsTrigger 
-                value="all" 
-                data-testid="tab-all"
-                className="rounded-lg px-4 py-2"
-              >
-                Tüm Öğrenciler ({students.length})
-              </TabsTrigger>
-              {classrooms.map((classroom) => {
-                const classroomStudents = students.filter(s => s.classroom_id === classroom.id);
-                return (
+        {classrooms.length > 0 && (
+          <div className="mb-6">
+            <Tabs value={selectedClassroom} onValueChange={setSelectedClassroom} className="w-full">
+              <TabsList className="bg-white/80 backdrop-blur-sm p-1 h-auto flex-wrap">
+                {classrooms.map((classroom) => (
                   <TabsTrigger 
                     key={classroom.id} 
                     value={classroom.id}
                     data-testid={`tab-${classroom.id}`}
                     className="rounded-lg px-4 py-2"
                   >
-                    {classroom.name} ({selectedClassroom === classroom.id ? students.length : classroomStudents.length})
+                    {classroom.name} ({selectedClassroom === classroom.id ? students.length : 0})
                   </TabsTrigger>
-                );
-              })}
-            </TabsList>
-          </Tabs>
-        </div>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
+        )}
 
         {students.length === 0 ? (
           <div className="text-center py-20" data-testid="empty-state">
