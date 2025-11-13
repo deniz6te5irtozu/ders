@@ -312,31 +312,66 @@ const HomeworkTracking = () => {
                     </AccordionTrigger>
                     <AccordionContent className="px-6 pb-4">
                       <div className="space-y-2 mt-2">
-                        {students.map((student, sIndex) => {
-                          const submission = homeworkSubmissions.find(s => s.student_id === student.id);
+                        {homeworkSubmissions.map((submission, sIndex) => {
                           const currentStatus = submission?.status || null;
+                          const completedQuestions = submission?.completed_questions || 0;
                           
                           return (
                             <div
-                              key={student.id}
+                              key={submission.student_id}
                               data-testid={`homework-student-${index}-${sIndex}`}
                               className="flex items-center justify-between bg-white rounded-lg p-3 shadow-sm"
                             >
-                              <span className="font-medium text-slate-800">{student.name}</span>
-                              <div className="flex gap-2">
-                                {['Tam Yaptı', 'Yarım Yaptı', 'Yapmadı', 'Gelmedi'].map((status) => (
-                                  <Button
-                                    key={status}
-                                    size="sm"
-                                    variant={currentStatus === status ? 'default' : 'outline'}
-                                    onClick={() => handleStatusChange(homework.id, student.id, status)}
-                                    data-testid={`status-${status.replace(' ', '-').toLowerCase()}-${index}-${sIndex}`}
-                                    className={`rounded-lg text-xs ${currentStatus === status ? getStatusColor(status) : ''}`}
-                                  >
-                                    {status}
-                                  </Button>
-                                ))}
-                              </div>
+                              <span className="font-medium text-slate-800">{submission.student_name}</span>
+                              
+                              {homework.evaluation_type === 'simple' ? (
+                                <div className="flex gap-2">
+                                  {['Yaptı', 'Yapmadı', 'Gelmedi'].map((status) => (
+                                    <Button
+                                      key={status}
+                                      size="sm"
+                                      variant={currentStatus === status ? 'default' : 'outline'}
+                                      onClick={() => handleStatusChange(homework.id, submission.student_id, status)}
+                                      data-testid={`status-${status.replace(' ', '-').toLowerCase()}-${index}-${sIndex}`}
+                                      className={`rounded-lg text-xs ${currentStatus === status ? getStatusColor(status) : ''}`}
+                                    >
+                                      {status}
+                                    </Button>
+                                  ))}
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-3">
+                                  <div className="flex items-center gap-2">
+                                    <Input
+                                      type="number"
+                                      min="0"
+                                      max={homework.total_questions}
+                                      value={completedQuestions || ''}
+                                      onChange={(e) => {
+                                        const value = parseInt(e.target.value) || 0;
+                                        if (value >= 0 && value <= homework.total_questions) {
+                                          handleStatusChange(homework.id, submission.student_id, null, value);
+                                        }
+                                      }}
+                                      className="w-20 h-9 text-center"
+                                      placeholder="0"
+                                      data-testid={`questions-input-${index}-${sIndex}`}
+                                    />
+                                    <span className="text-sm text-slate-600">/ {homework.total_questions}</span>
+                                  </div>
+                                  {completedQuestions > 0 && (
+                                    <span className={`px-2 py-1 rounded text-xs font-medium ${
+                                      completedQuestions === homework.total_questions 
+                                        ? 'bg-emerald-100 text-emerald-700' 
+                                        : completedQuestions >= homework.total_questions / 2 
+                                        ? 'bg-yellow-100 text-yellow-700' 
+                                        : 'bg-red-100 text-red-700'
+                                    }`}>
+                                      %{Math.round((completedQuestions / homework.total_questions) * 100)}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           );
                         })}
