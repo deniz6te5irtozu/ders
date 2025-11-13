@@ -271,11 +271,6 @@ const GradeEntry = () => {
                         )}
                       </td>
                       
-                      <td className="px-4 py-4 text-center bg-blue-50">
-                        <span className="inline-block px-3 py-1 bg-blue-600 text-white rounded-lg text-sm font-bold">
-                          {yaziliAvg}
-                        </span>
-                      </td>
                       
                       {/* Performans 1 */}
                       <td 
