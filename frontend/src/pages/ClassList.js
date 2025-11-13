@@ -106,6 +106,33 @@ const ClassList = () => {
     }
   };
 
+  const handleAddStudent = async (e) => {
+    e.preventDefault();
+    
+    if (!formData.name) {
+      toast.error('Öğrenci adı zorunludur');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/students`, formData);
+      toast.success('Öğrenci başarıyla eklendi');
+      setIsAddDialogOpen(false);
+      setFormData({
+        name: '',
+        tc_no: '',
+        birth_date: '',
+        parent_name: '',
+        parent_occupation: '',
+        parent_phone: ''
+      });
+      fetchStudents();
+    } catch (error) {
+      console.error('Öğrenci eklenirken hata:', error);
+      toast.error('Öğrenci eklenemedi');
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
