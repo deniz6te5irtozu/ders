@@ -601,7 +601,7 @@ async def get_student_detail_report(student_id: str):
             alignment=TA_CENTER
         )
         
-        title = Paragraph(f"Öğrenci Detay Raporu - {student['name']}", title_style)
+        title = Paragraph(f"Ogrenci Detay Raporu - {student['name']}", title_style)
         elements.append(title)
         elements.append(Spacer(1, 0.3*cm))
         
