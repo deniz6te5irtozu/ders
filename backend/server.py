@@ -63,17 +63,15 @@ class Grade(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     student_id: str
     grade_type: str  # "Yazılı" or "Performans"
-    grade_date: str
+    grade_number: int  # 1, 2, or 3
     grade_value: float
-    description: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class GradeCreate(BaseModel):
     student_id: str
     grade_type: str
-    grade_date: str
+    grade_number: int
     grade_value: float
-    description: Optional[str] = None
 
 class Counseling(BaseModel):
     model_config = ConfigDict(extra="ignore")
