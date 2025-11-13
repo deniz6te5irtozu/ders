@@ -34,13 +34,31 @@ const ClassList = () => {
   });
 
   useEffect(() => {
+    fetchClassrooms();
     fetchStudents();
     fetchScores();
   }, []);
 
+  useEffect(() => {
+    fetchStudents();
+    fetchScores();
+  }, [selectedClassroom]);
+
+  const fetchClassrooms = async () => {
+    try {
+      const response = await axios.get(`${API}/classrooms`);
+      setClassrooms(response.data);
+    } catch (error) {
+      console.error('Sınıflar yüklenirken hata:', error);
+    }
+  };
+
   const fetchStudents = async () => {
     try {
-      const response = await axios.get(`${API}/students`);
+      const url = selectedClassroom === 'all' 
+        ? `${API}/students` 
+        : `${API}/students?classroom_id=${selectedClassroom}`;
+      const response = await axios.get(url);
       setStudents(response.data);
       setLoading(false);
     } catch (error) {
