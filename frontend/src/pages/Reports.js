@@ -153,12 +153,12 @@ const Reports = () => {
                 <div className="space-y-4">
                   <div>
                     <Label htmlFor="classroom-plus-minus">Sınıf Seçin</Label>
-                    <Select value={selectedClassroom} onValueChange={setSelectedClassroom}>
+                    <Select value={selectedClassroom || "all"} onValueChange={setSelectedClassroom}>
                       <SelectTrigger data-testid="classroom-select-plus-minus">
                         <SelectValue placeholder="Tüm Sınıflar" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Tüm Sınıflar</SelectItem>
+                        <SelectItem value="all">Tüm Sınıflar</SelectItem>
                         {classrooms.map((classroom) => (
                           <SelectItem key={classroom.id} value={classroom.id}>
                             {classroom.name}
