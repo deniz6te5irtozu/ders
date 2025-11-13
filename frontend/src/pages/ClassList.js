@@ -667,7 +667,18 @@ const ClassList = () => {
                             </Button>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-center">
+                        <td className="px-4 py-4 text-center">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleEditStudent(student)}
+                            data-testid={`edit-button-${index}`}
+                            className="rounded-lg border-blue-300 text-blue-600 hover:bg-blue-50"
+                          >
+                            Düzenle
+                          </Button>
+                        </td>
+                        <td className="px-4 py-4 text-center">
                           <Button
                             size="sm"
                             variant="outline"
