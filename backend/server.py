@@ -406,7 +406,7 @@ async def get_plus_minus_report(classroom_id: Optional[str] = None):
         students = await db.students.find(query, {"_id": 0}).to_list(1000)
         
         # Get classroom name
-        classroom_name = "Tüm Sınıflar"
+        classroom_name = "Tum Siniflar"
         if classroom_id:
             classroom = await db.classrooms.find_one({"id": classroom_id}, {"_id": 0})
             if classroom:
@@ -483,7 +483,7 @@ async def get_grades_report(classroom_id: Optional[str] = None):
         students = await db.students.find(query, {"_id": 0}).to_list(1000)
         
         # Get classroom name
-        classroom_name = "Tüm Sınıflar"
+        classroom_name = "Tum Siniflar"
         if classroom_id:
             classroom = await db.classrooms.find_one({"id": classroom_id}, {"_id": 0})
             if classroom:
