@@ -624,6 +624,9 @@ const ClassList = () => {
                         data-testid={`student-row-${index}`}
                         className="border-b border-slate-200 hover:bg-cyan-50/50 transition-colors"
                       >
+                        <td className="px-4 py-4 text-center font-semibold text-slate-600">
+                          {student.school_number || '-'}
+                        </td>
                         <td className="px-6 py-4 font-medium text-slate-800">{student.name}</td>
                         <td className="px-6 py-4 text-center">
                           <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-semibold">
