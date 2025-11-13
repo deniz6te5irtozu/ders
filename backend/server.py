@@ -132,13 +132,15 @@ class HomeworkSubmission(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     homework_id: str
     student_id: str
-    status: str  # "Tam Yaptı", "Yarım Yaptı", "Yapmadı", "Gelmedi"
+    status: Optional[str] = None  # For simple: "Yaptı", "Yapmadı", "Gelmedi"
+    completed_questions: Optional[int] = None  # For detailed evaluation
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class HomeworkSubmissionCreate(BaseModel):
     homework_id: str
     student_id: str
-    status: str
+    status: Optional[str] = None
+    completed_questions: Optional[int] = None
 
 # Routes
 @api_router.get("/")
