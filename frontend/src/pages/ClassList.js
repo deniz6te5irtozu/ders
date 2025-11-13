@@ -216,6 +216,51 @@ const ClassList = () => {
     }
   };
 
+  const handleEditStudent = (student) => {
+    setEditingStudent(student);
+    setFormData({
+      name: student.name,
+      school_number: student.school_number || '',
+      classroom_id: student.classroom_id || '',
+      tc_no: student.tc_no || '',
+      birth_date: student.birth_date || '',
+      parent_name: student.parent_name || '',
+      parent_occupation: student.parent_occupation || '',
+      parent_phone: student.parent_phone || ''
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateStudent = async (e) => {
+    e.preventDefault();
+    
+    if (!formData.name) {
+      toast.error('Öğrenci adı zorunludur');
+      return;
+    }
+
+    try {
+      await axios.put(`${API}/students/${editingStudent.id}`, formData);
+      toast.success('Öğrenci başarıyla güncellendi');
+      setIsEditDialogOpen(false);
+      setEditingStudent(null);
+      setFormData({
+        name: '',
+        school_number: '',
+        classroom_id: '',
+        tc_no: '',
+        birth_date: '',
+        parent_name: '',
+        parent_occupation: '',
+        parent_phone: ''
+      });
+      fetchStudents();
+    } catch (error) {
+      console.error('Öğrenci güncellenirken hata:', error);
+      toast.error('Öğrenci güncellenemedi');
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
