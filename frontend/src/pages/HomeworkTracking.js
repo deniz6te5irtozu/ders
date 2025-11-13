@@ -102,12 +102,13 @@ const HomeworkTracking = () => {
     }
   };
 
-  const handleStatusChange = async (homeworkId, studentId, status) => {
+  const handleStatusChange = async (homeworkId, studentId, status, completedQuestions = null) => {
     try {
       await axios.post(`${API}/homework-submissions`, {
         homework_id: homeworkId,
         student_id: studentId,
-        status: status
+        status: status,
+        completed_questions: completedQuestions
       });
       toast.success('Durum güncellendi');
       fetchSubmissions(homeworkId);
