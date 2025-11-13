@@ -181,6 +181,7 @@ const ClassList = () => {
       setIsAddDialogOpen(false);
       setFormData({
         name: '',
+        school_number: '',
         classroom_id: '',
         tc_no: '',
         birth_date: '',
