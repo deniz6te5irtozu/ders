@@ -605,12 +605,14 @@ const ClassList = () => {
               <table className="w-full" data-testid="students-table">
                 <thead className="bg-gradient-to-r from-cyan-600 to-emerald-600 text-white">
                   <tr>
+                    <th className="px-4 py-4 text-center font-semibold">Okul No</th>
                     <th className="px-6 py-4 text-left font-semibold">Öğrenci Adı</th>
-                    <th className="px-6 py-4 text-center font-semibold">Artı</th>
-                    <th className="px-6 py-4 text-center font-semibold">Eksi</th>
-                    <th className="px-6 py-4 text-center font-semibold">Toplam</th>
+                    <th className="px-4 py-4 text-center font-semibold">Artı</th>
+                    <th className="px-4 py-4 text-center font-semibold">Eksi</th>
+                    <th className="px-4 py-4 text-center font-semibold">Toplam</th>
                     <th className="px-6 py-4 text-center font-semibold">İşlemler</th>
-                    <th className="px-6 py-4 text-center font-semibold">Detay</th>
+                    <th className="px-4 py-4 text-center font-semibold">Düzenle</th>
+                    <th className="px-4 py-4 text-center font-semibold">Detay</th>
                   </tr>
                 </thead>
                 <tbody>
