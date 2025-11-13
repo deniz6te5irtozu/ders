@@ -616,7 +616,7 @@ async def get_student_detail_report(student_id: str):
             ])
         
         # Parent counseling data
-        parent_data = [['Tarih', 'Veli Görüşmesi']]
+        parent_data = [['Tarih', 'Veli Gorusmesi']]
         for record in parent_counseling:
             notes_text = record['notes'].replace('\n', '<br/>')
             parent_data.append([
