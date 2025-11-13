@@ -383,14 +383,88 @@ const ClassList = () => {
               </DialogContent>
             </Dialog>
 
-            <Button
-              onClick={handleRandomPick}
-              data-testid="random-pick-button"
-              className="rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
-            >
-              <Shuffle className="w-4 h-4 mr-2" />
-              Rastgele Seç
-            </Button>
+            <Dialog open={isRandomStudentOpen} onOpenChange={setIsRandomStudentOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  onClick={handleRandomPick}
+                  data-testid="random-pick-button"
+                  className="rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                >
+                  <Shuffle className="w-4 h-4 mr-2" />
+                  Rastgele Seç
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Rastgele Seçilen Öğrenci</DialogTitle>
+                </DialogHeader>
+                {randomStudent && (
+                  <div className="space-y-6">
+                    <div className="text-center py-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl">
+                      <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mx-auto mb-4">
+                        <User className="w-10 h-10 text-white" />
+                      </div>
+                      <h3 className="text-3xl font-bold text-slate-800 mb-2">{randomStudent.name}</h3>
+                      <div className="flex items-center justify-center gap-4 mt-4">
+                        <div className="text-center">
+                          <div className="text-sm text-slate-500">Artı</div>
+                          <div className="text-2xl font-bold text-emerald-600">
+                            {randomStudent.score?.plus_count || 0}
+                          </div>
+                        </div>
+                        <div className="w-px h-12 bg-slate-300"></div>
+                        <div className="text-center">
+                          <div className="text-sm text-slate-500">Eksi</div>
+                          <div className="text-2xl font-bold text-red-600">
+                            {randomStudent.score?.minus_count || 0}
+                          </div>
+                        </div>
+                        <div className="w-px h-12 bg-slate-300"></div>
+                        <div className="text-center">
+                          <div className="text-sm text-slate-500">Toplam</div>
+                          <div className={`text-2xl font-bold ${
+                            (randomStudent.score?.total || 0) > 0 ? 'text-emerald-600' : 
+                            (randomStudent.score?.total || 0) < 0 ? 'text-red-600' : 
+                            'text-slate-600'
+                          }`}>
+                            {randomStudent.score?.total > 0 ? '+' : ''}{randomStudent.score?.total || 0}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                      <Button
+                        onClick={() => handleRandomStudentPlusMinus(1)}
+                        data-testid="random-student-plus"
+                        className="flex-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 h-16 text-lg"
+                      >
+                        <Plus className="w-6 h-6 mr-2" />
+                        Artı Ver
+                      </Button>
+                      <Button
+                        onClick={() => handleRandomStudentPlusMinus(-1)}
+                        data-testid="random-student-minus"
+                        className="flex-1 rounded-xl bg-red-500 hover:bg-red-600 h-16 text-lg"
+                      >
+                        <Minus className="w-6 h-6 mr-2" />
+                        Eksi Ver
+                      </Button>
+                    </div>
+
+                    <Button
+                      onClick={() => navigate(`/student/${randomStudent.id}`)}
+                      variant="outline"
+                      className="w-full rounded-xl"
+                      data-testid="random-student-detail"
+                    >
+                      <User className="w-4 h-4 mr-2" />
+                      Öğrenci Detayına Git
+                    </Button>
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
             
             <label htmlFor="file-upload">
               <Button
