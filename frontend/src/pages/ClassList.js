@@ -272,6 +272,23 @@ const ClassList = () => {
                   </div>
 
                   <div>
+                    <Label htmlFor="classroom">Sınıf</Label>
+                    <Select value={formData.classroom_id} onValueChange={(value) => setFormData({...formData, classroom_id: value})}>
+                      <SelectTrigger data-testid="classroom-select">
+                        <SelectValue placeholder="Sınıf seçin (opsiyonel)" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">Sınıfsız</SelectItem>
+                        {classrooms.map((classroom) => (
+                          <SelectItem key={classroom.id} value={classroom.id}>
+                            {classroom.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
                     <Label htmlFor="tc_no">TC Kimlik No</Label>
                     <Input
                       id="tc_no"
