@@ -107,6 +107,34 @@ const Reports = () => {
     downloadPDF(endpoint, `gorusme_kayitlari_${classroomName}.pdf`);
   };
 
+  // Excel download handlers
+  const handlePlusMinusExcel = () => {
+    const classroom = classrooms.find(c => c.id === selectedClassroom);
+    const classroomName = classroom ? classroom.name : 'Tum_Siniflar';
+    const endpoint = (selectedClassroom && selectedClassroom !== 'all')
+      ? `${API}/reports/excel/plus-minus?classroom_id=${selectedClassroom}`
+      : `${API}/reports/excel/plus-minus`;
+    downloadPDF(endpoint, `arti_eksi_${classroomName}.xlsx`);
+  };
+
+  const handleGradesExcel = () => {
+    const classroom = classrooms.find(c => c.id === selectedClassroom);
+    const classroomName = classroom ? classroom.name : 'Tum_Siniflar';
+    const endpoint = (selectedClassroom && selectedClassroom !== 'all')
+      ? `${API}/reports/excel/grades?classroom_id=${selectedClassroom}`
+      : `${API}/reports/excel/grades`;
+    downloadPDF(endpoint, `not_listesi_${classroomName}.xlsx`);
+  };
+
+  const handleCounselingExcel = () => {
+    const classroom = classrooms.find(c => c.id === selectedClassroom);
+    const classroomName = classroom ? classroom.name : 'Tum_Siniflar';
+    const endpoint = (selectedClassroom && selectedClassroom !== 'all')
+      ? `${API}/reports/excel/counseling?classroom_id=${selectedClassroom}`
+      : `${API}/reports/excel/counseling`;
+    downloadPDF(endpoint, `gorusme_kayitlari_${classroomName}.xlsx`);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-blue-50 to-emerald-50">
       <div className="app-container py-8">
