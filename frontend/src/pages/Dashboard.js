@@ -34,6 +34,13 @@ const Dashboard = () => {
       icon: ClipboardList,
       path: '/homework',
       color: 'from-teal-500 to-emerald-500'
+    },
+    {
+      title: 'PDF Çıktı',
+      description: 'Raporları PDF olarak indirin',
+      icon: FileText,
+      path: '/reports',
+      color: 'from-purple-500 to-pink-500'
     }
   ];
 
