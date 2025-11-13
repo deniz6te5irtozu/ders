@@ -186,65 +186,181 @@ const GradeEntry = () => {
                       className="border-b border-slate-200 hover:bg-cyan-50/50 transition-colors"
                     >
                       <td className="px-4 py-4 font-medium text-slate-800">{item.student_name}</td>
-                      <td className="px-4 py-4 text-center">
-                        {yazili1 ? (
+                      
+                      {/* Yazılı 1 */}
+                      <td 
+                        className="px-4 py-4 text-center cursor-pointer hover:bg-blue-50 transition-colors"
+                        onClick={() => handleCellClick(item.student_id, 'Yazılı', 1, yazili1?.grade_value)}
+                        data-testid={`grade-cell-yazili-1-${index}`}
+                      >
+                        {editingCell?.studentId === item.student_id && 
+                         editingCell?.gradeType === 'Yazılı' && 
+                         editingCell?.gradeNumber === 1 ? (
+                          <Input
+                            ref={inputRef}
+                            type="text"
+                            value={editValue}
+                            onChange={handleInputChange}
+                            onKeyDown={handleKeyDown}
+                            onBlur={handleBlur}
+                            className="w-20 h-8 text-center mx-auto"
+                            placeholder="0-100"
+                          />
+                        ) : yazili1 ? (
                           <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
                             {yazili1.grade_value}
                           </span>
                         ) : (
-                          <span className="text-slate-400 text-sm">-</span>
+                          <span className="text-slate-400 text-sm">Tıkla</span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-center">
-                        {yazili2 ? (
+                      
+                      {/* Yazılı 2 */}
+                      <td 
+                        className="px-4 py-4 text-center cursor-pointer hover:bg-blue-50 transition-colors"
+                        onClick={() => handleCellClick(item.student_id, 'Yazılı', 2, yazili2?.grade_value)}
+                        data-testid={`grade-cell-yazili-2-${index}`}
+                      >
+                        {editingCell?.studentId === item.student_id && 
+                         editingCell?.gradeType === 'Yazılı' && 
+                         editingCell?.gradeNumber === 2 ? (
+                          <Input
+                            ref={inputRef}
+                            type="text"
+                            value={editValue}
+                            onChange={handleInputChange}
+                            onKeyDown={handleKeyDown}
+                            onBlur={handleBlur}
+                            className="w-20 h-8 text-center mx-auto"
+                            placeholder="0-100"
+                          />
+                        ) : yazili2 ? (
                           <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
                             {yazili2.grade_value}
                           </span>
                         ) : (
-                          <span className="text-slate-400 text-sm">-</span>
+                          <span className="text-slate-400 text-sm">Tıkla</span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-center">
-                        {yazili3 ? (
+                      
+                      {/* Yazılı 3 */}
+                      <td 
+                        className="px-4 py-4 text-center cursor-pointer hover:bg-blue-50 transition-colors"
+                        onClick={() => handleCellClick(item.student_id, 'Yazılı', 3, yazili3?.grade_value)}
+                        data-testid={`grade-cell-yazili-3-${index}`}
+                      >
+                        {editingCell?.studentId === item.student_id && 
+                         editingCell?.gradeType === 'Yazılı' && 
+                         editingCell?.gradeNumber === 3 ? (
+                          <Input
+                            ref={inputRef}
+                            type="text"
+                            value={editValue}
+                            onChange={handleInputChange}
+                            onKeyDown={handleKeyDown}
+                            onBlur={handleBlur}
+                            className="w-20 h-8 text-center mx-auto"
+                            placeholder="0-100"
+                          />
+                        ) : yazili3 ? (
                           <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium">
                             {yazili3.grade_value}
                           </span>
                         ) : (
-                          <span className="text-slate-400 text-sm">-</span>
+                          <span className="text-slate-400 text-sm">Tıkla</span>
                         )}
                       </td>
+                      
                       <td className="px-4 py-4 text-center bg-blue-50">
                         <span className="inline-block px-3 py-1 bg-blue-600 text-white rounded-lg text-sm font-bold">
                           {yaziliAvg}
                         </span>
                       </td>
-                      <td className="px-4 py-4 text-center">
-                        {perf1 ? (
+                      
+                      {/* Performans 1 */}
+                      <td 
+                        className="px-4 py-4 text-center cursor-pointer hover:bg-emerald-50 transition-colors"
+                        onClick={() => handleCellClick(item.student_id, 'Performans', 1, perf1?.grade_value)}
+                        data-testid={`grade-cell-performans-1-${index}`}
+                      >
+                        {editingCell?.studentId === item.student_id && 
+                         editingCell?.gradeType === 'Performans' && 
+                         editingCell?.gradeNumber === 1 ? (
+                          <Input
+                            ref={inputRef}
+                            type="text"
+                            value={editValue}
+                            onChange={handleInputChange}
+                            onKeyDown={handleKeyDown}
+                            onBlur={handleBlur}
+                            className="w-20 h-8 text-center mx-auto"
+                            placeholder="0-100"
+                          />
+                        ) : perf1 ? (
                           <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-medium">
                             {perf1.grade_value}
                           </span>
                         ) : (
-                          <span className="text-slate-400 text-sm">-</span>
+                          <span className="text-slate-400 text-sm">Tıkla</span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-center">
-                        {perf2 ? (
+                      
+                      {/* Performans 2 */}
+                      <td 
+                        className="px-4 py-4 text-center cursor-pointer hover:bg-emerald-50 transition-colors"
+                        onClick={() => handleCellClick(item.student_id, 'Performans', 2, perf2?.grade_value)}
+                        data-testid={`grade-cell-performans-2-${index}`}
+                      >
+                        {editingCell?.studentId === item.student_id && 
+                         editingCell?.gradeType === 'Performans' && 
+                         editingCell?.gradeNumber === 2 ? (
+                          <Input
+                            ref={inputRef}
+                            type="text"
+                            value={editValue}
+                            onChange={handleInputChange}
+                            onKeyDown={handleKeyDown}
+                            onBlur={handleBlur}
+                            className="w-20 h-8 text-center mx-auto"
+                            placeholder="0-100"
+                          />
+                        ) : perf2 ? (
                           <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-medium">
                             {perf2.grade_value}
                           </span>
                         ) : (
-                          <span className="text-slate-400 text-sm">-</span>
+                          <span className="text-slate-400 text-sm">Tıkla</span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-center">
-                        {perf3 ? (
+                      
+                      {/* Performans 3 */}
+                      <td 
+                        className="px-4 py-4 text-center cursor-pointer hover:bg-emerald-50 transition-colors"
+                        onClick={() => handleCellClick(item.student_id, 'Performans', 3, perf3?.grade_value)}
+                        data-testid={`grade-cell-performans-3-${index}`}
+                      >
+                        {editingCell?.studentId === item.student_id && 
+                         editingCell?.gradeType === 'Performans' && 
+                         editingCell?.gradeNumber === 3 ? (
+                          <Input
+                            ref={inputRef}
+                            type="text"
+                            value={editValue}
+                            onChange={handleInputChange}
+                            onKeyDown={handleKeyDown}
+                            onBlur={handleBlur}
+                            className="w-20 h-8 text-center mx-auto"
+                            placeholder="0-100"
+                          />
+                        ) : perf3 ? (
                           <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-medium">
                             {perf3.grade_value}
                           </span>
                         ) : (
-                          <span className="text-slate-400 text-sm">-</span>
+                          <span className="text-slate-400 text-sm">Tıkla</span>
                         )}
                       </td>
+                      
                       <td className="px-4 py-4 text-center bg-emerald-50">
                         <span className="inline-block px-3 py-1 bg-emerald-600 text-white rounded-lg text-sm font-bold">
                           {perfAvg}
