@@ -6,6 +6,7 @@ import StudentDetail from './pages/StudentDetail';
 import GradeEntry from './pages/GradeEntry';
 import Counseling from './pages/Counseling';
 import HomeworkTracking from './pages/HomeworkTracking';
+import Reports from './pages/Reports';
 import '@/App.css';
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
         <Route path="/grades" element={<GradeEntry />} />
         <Route path="/counseling" element={<Counseling />} />
         <Route path="/homework" element={<HomeworkTracking />} />
+        <Route path="/reports" element={<Reports />} />
       </Routes>
     </BrowserRouter>
   );
