@@ -544,7 +544,7 @@ async def get_grades_report(classroom_id: Optional[str] = None):
         elements.append(Spacer(1, 0.5*cm))
         
         # Table
-        table_data = [['Öğrenci', '1.Y', '2.Y', '3.Y', '1.P', '2.P', '3.P', 'Ort.']]
+        table_data = [['Ogrenci', '1.Y', '2.Y', '3.Y', '1.P', '2.P', '3.P', 'Ort.']]
         table_data.extend(grades_data)
         
         table = Table(table_data, colWidths=[6*cm, 2*cm, 2*cm, 2*cm, 2*cm, 2*cm, 2*cm, 2.5*cm])
