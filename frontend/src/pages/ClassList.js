@@ -22,6 +22,8 @@ const ClassList = () => {
   const [loading, setLoading] = useState(true);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isAddClassroomOpen, setIsAddClassroomOpen] = useState(false);
+  const [isRandomStudentOpen, setIsRandomStudentOpen] = useState(false);
+  const [randomStudent, setRandomStudent] = useState(null);
   const [classroomName, setClassroomName] = useState('');
   const [formData, setFormData] = useState({
     name: '',
