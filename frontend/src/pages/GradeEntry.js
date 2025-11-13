@@ -21,9 +21,8 @@ const GradeEntry = () => {
   const [formData, setFormData] = useState({
     student_id: '',
     grade_type: 'Yazılı',
-    grade_date: '',
-    grade_value: '',
-    description: ''
+    grade_number: 1,
+    grade_value: ''
   });
 
   useEffect(() => {
