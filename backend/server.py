@@ -221,11 +221,30 @@ async def get_all_scores():
 # Grades
 @api_router.post("/grades", response_model=Grade)
 async def create_grade(input: GradeCreate):
-    grade = Grade(**input.model_dump())
-    doc = grade.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    await db.grades.insert_one(doc)
-    return grade
+    # Check if grade already exists for this student, type and number
+    existing = await db.grades.find_one({
+        "student_id": input.student_id,
+        "grade_type": input.grade_type,
+        "grade_number": input.grade_number
+    })
+    
+    if existing:
+        # Update existing grade
+        await db.grades.update_one(
+            {"student_id": input.student_id, "grade_type": input.grade_type, "grade_number": input.grade_number},
+            {"$set": {"grade_value": input.grade_value}}
+        )
+        existing['grade_value'] = input.grade_value
+        if isinstance(existing.get('created_at'), str):
+            existing['created_at'] = datetime.fromisoformat(existing['created_at'])
+        return existing
+    else:
+        # Create new grade
+        grade = Grade(**input.model_dump())
+        doc = grade.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        await db.grades.insert_one(doc)
+        return grade
 
 @api_router.get("/grades/{student_id}", response_model=List[Grade])
 async def get_student_grades(student_id: str):
