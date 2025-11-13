@@ -443,6 +443,114 @@ const ClassList = () => {
               </DialogContent>
             </Dialog>
 
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Öğrenci Düzenle</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleUpdateStudent} className="space-y-4" data-testid="edit-student-form">
+                  <div>
+                    <Label htmlFor="edit_name">Öğrenci Adı *</Label>
+                    <Input
+                      id="edit_name"
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      data-testid="edit-student-name-input"
+                      placeholder="Öğrenci adını girin"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="edit_school_number">Okul Numarası</Label>
+                    <Input
+                      id="edit_school_number"
+                      value={formData.school_number}
+                      onChange={(e) => setFormData({...formData, school_number: e.target.value})}
+                      data-testid="edit-school-number-input"
+                      placeholder="Örn: 1001"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="edit_classroom">Sınıf</Label>
+                    <Select value={formData.classroom_id || "none"} onValueChange={(value) => setFormData({...formData, classroom_id: value === "none" ? "" : value})}>
+                      <SelectTrigger data-testid="edit-classroom-select">
+                        <SelectValue placeholder="Sınıf seçin (opsiyonel)" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Sınıfsız</SelectItem>
+                        {classrooms.map((classroom) => (
+                          <SelectItem key={classroom.id} value={classroom.id}>
+                            {classroom.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="edit_tc_no">TC Kimlik No</Label>
+                    <Input
+                      id="edit_tc_no"
+                      value={formData.tc_no}
+                      onChange={(e) => setFormData({...formData, tc_no: e.target.value})}
+                      data-testid="edit-tc-input"
+                      placeholder="TC No"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="edit_birth_date">Doğum Tarihi</Label>
+                    <Input
+                      id="edit_birth_date"
+                      type="date"
+                      value={formData.birth_date}
+                      onChange={(e) => setFormData({...formData, birth_date: e.target.value})}
+                      data-testid="edit-birth-date-input"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="edit_parent_name">Veli Adı</Label>
+                    <Input
+                      id="edit_parent_name"
+                      value={formData.parent_name}
+                      onChange={(e) => setFormData({...formData, parent_name: e.target.value})}
+                      data-testid="edit-parent-name-input"
+                      placeholder="Veli adı"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="edit_parent_occupation">Veli Mesleği</Label>
+                    <Input
+                      id="edit_parent_occupation"
+                      value={formData.parent_occupation}
+                      onChange={(e) => setFormData({...formData, parent_occupation: e.target.value})}
+                      data-testid="edit-parent-occupation-input"
+                      placeholder="Veli mesleği"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="edit_parent_phone">Veli Telefonu</Label>
+                    <Input
+                      id="edit_parent_phone"
+                      value={formData.parent_phone}
+                      onChange={(e) => setFormData({...formData, parent_phone: e.target.value})}
+                      data-testid="edit-parent-phone-input"
+                      placeholder="Veli telefon numarası"
+                    />
+                  </div>
+
+                  <Button type="submit" className="w-full rounded-xl" data-testid="update-student-button">
+                    Güncelle
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+
             <Dialog open={isRandomStudentOpen} onOpenChange={setIsRandomStudentOpen}>
               <DialogTrigger asChild>
                 <Button
