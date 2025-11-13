@@ -590,6 +590,136 @@ async def get_grades_report(classroom_id: Optional[str] = None):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@api_router.get("/reports/counseling")
+async def get_counseling_report(classroom_id: Optional[str] = None):
+    """Generate PDF report for counseling notes by classroom"""
+    try:
+        # Get students
+        query = {"classroom_id": classroom_id} if classroom_id else {}
+        students = await db.students.find(query, {"_id": 0}).to_list(1000)
+        
+        # Get classroom name
+        classroom_name = "Tum Siniflar"
+        if classroom_id:
+            classroom = await db.classrooms.find_one({"id": classroom_id}, {"_id": 0})
+            if classroom:
+                classroom_name = classroom['name']
+        
+        # Get counseling data for all students
+        student_counseling_data = []
+        parent_counseling_data = []
+        
+        for student in students:
+            counseling = await db.counseling.find({"student_id": student['id']}, {"_id": 0}).to_list(1000)
+            
+            student_records = [c for c in counseling if c['counseling_type'] == 'Öğrenci']
+            parent_records = [c for c in counseling if c['counseling_type'] == 'Veli']
+            
+            if student_records:
+                for record in student_records:
+                    student_counseling_data.append([
+                        student['name'],
+                        record['counseling_date'],
+                        Paragraph(record['notes'][:100] + ('...' if len(record['notes']) > 100 else ''), getSampleStyleSheet()['Normal'])
+                    ])
+            
+            if parent_records:
+                for record in parent_records:
+                    parent_counseling_data.append([
+                        student['name'],
+                        record['counseling_date'],
+                        Paragraph(record['notes'][:100] + ('...' if len(record['notes']) > 100 else ''), getSampleStyleSheet()['Normal'])
+                    ])
+        
+        # Create PDF
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=landscape(A4), topMargin=2*cm, bottomMargin=2*cm)
+        elements = []
+        
+        # Title
+        styles = getSampleStyleSheet()
+        title_style = ParagraphStyle(
+            'CustomTitle',
+            parent=styles['Heading1'],
+            fontSize=16,
+            textColor=colors.HexColor('#0891b2'),
+            spaceAfter=20,
+            alignment=TA_CENTER
+        )
+        
+        title = Paragraph(f"Gorusme Kayitlari - {classroom_name}", title_style)
+        elements.append(title)
+        elements.append(Spacer(1, 0.5*cm))
+        
+        # Student Counseling Table
+        subtitle_style = ParagraphStyle(
+            'SubTitle',
+            parent=styles['Heading2'],
+            fontSize=14,
+            textColor=colors.HexColor('#0891b2'),
+            spaceAfter=10
+        )
+        
+        elements.append(Paragraph("Ogrenci Gorusmeleri", subtitle_style))
+        elements.append(Spacer(1, 0.3*cm))
+        
+        if student_counseling_data:
+            student_table_data = [['Ogrenci Adi', 'Tarih', 'Notlar']]
+            student_table_data.extend(student_counseling_data)
+            
+            student_table = Table(student_table_data, colWidths=[5*cm, 3*cm, 14*cm])
+            student_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0891b2')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 11),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP')
+            ]))
+            elements.append(student_table)
+        else:
+            elements.append(Paragraph("Ogrenci gorusmesi kaydedilmemis.", styles['Normal']))
+        
+        elements.append(Spacer(1, 1*cm))
+        
+        # Parent Counseling Table
+        elements.append(Paragraph("Veli Gorusmeleri", subtitle_style))
+        elements.append(Spacer(1, 0.3*cm))
+        
+        if parent_counseling_data:
+            parent_table_data = [['Ogrenci Adi', 'Tarih', 'Notlar']]
+            parent_table_data.extend(parent_counseling_data)
+            
+            parent_table = Table(parent_table_data, colWidths=[5*cm, 3*cm, 14*cm])
+            parent_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#059669')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 11),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP')
+            ]))
+            elements.append(parent_table)
+        else:
+            elements.append(Paragraph("Veli gorusmesi kaydedilmemis.", styles['Normal']))
+        
+        doc.build(elements)
+        
+        buffer.seek(0)
+        return StreamingResponse(
+            buffer,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f"attachment; filename=gorusme_kayitlari_{classroom_name}.pdf"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @api_router.get("/reports/student-detail")
 async def get_student_detail_report(student_id: str):
     """Generate PDF report for student counseling notes"""
