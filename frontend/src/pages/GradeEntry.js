@@ -356,9 +356,10 @@ const GradeEntry = () => {
                         )}
                       </td>
                       
-                      <td className="px-4 py-4 text-center bg-emerald-50">
-                        <span className="inline-block px-3 py-1 bg-emerald-600 text-white rounded-lg text-sm font-bold">
-                          {perfAvg}
+                      {/* Overall Average */}
+                      <td className="px-4 py-4 text-center bg-gradient-to-r from-purple-50 to-pink-50">
+                        <span className="inline-block px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg text-sm font-bold">
+                          {overallAvg}
                         </span>
                       </td>
                     </tr>
