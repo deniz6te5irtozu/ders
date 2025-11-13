@@ -120,10 +120,8 @@ const HomeworkTracking = () => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Tam Yaptı':
+      case 'Yaptı':
         return 'bg-emerald-100 text-emerald-700 border-emerald-300';
-      case 'Yarım Yaptı':
-        return 'bg-yellow-100 text-yellow-700 border-yellow-300';
       case 'Yapmadı':
         return 'bg-red-100 text-red-700 border-red-300';
       case 'Gelmedi':
