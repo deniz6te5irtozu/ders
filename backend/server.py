@@ -632,7 +632,7 @@ async def get_student_detail_report(student_id: str):
             parent_data.append(['', ''])
         
         # Combine data side by side
-        combined_data = [['Tarih', 'Öğrenci Görüşmesi', 'Tarih', 'Veli Görüşmesi']]
+        combined_data = [['Tarih', 'Ogrenci Gorusmesi', 'Tarih', 'Veli Gorusmesi']]
         for i in range(1, max_len):
             combined_data.append([
                 student_data[i][0] if i < len(student_data) else '',
