@@ -188,12 +188,12 @@ const HomeworkTracking = () => {
 
                 <div>
                   <Label htmlFor="classroom">Sınıf (Opsiyonel)</Label>
-                  <Select value={formData.classroom_id} onValueChange={(value) => setFormData({...formData, classroom_id: value})}>
+                  <Select value={formData.classroom_id || "all"} onValueChange={(value) => setFormData({...formData, classroom_id: value === "all" ? "" : value})}>
                     <SelectTrigger data-testid="homework-classroom-select">
                       <SelectValue placeholder="Tüm sınıflara ata" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Tüm Sınıflar</SelectItem>
+                      <SelectItem value="all">Tüm Sınıflar</SelectItem>
                       {classrooms.map((classroom) => (
                         <SelectItem key={classroom.id} value={classroom.id}>
                           {classroom.name}
