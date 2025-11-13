@@ -175,8 +175,9 @@ const GradeEntry = () => {
                   const perf2 = performansGrades.find(g => g.grade_number === 2);
                   const perf3 = performansGrades.find(g => g.grade_number === 3);
                   
-                  const yaziliAvg = calculateAverage(yaziliGrades);
-                  const perfAvg = calculateAverage(performansGrades);
+                  // Calculate overall average of all grades
+                  const allGradesForStudent = [...yaziliGrades, ...performansGrades];
+                  const overallAvg = calculateAverage(allGradesForStudent);
                   
                   return (
                     <tr
