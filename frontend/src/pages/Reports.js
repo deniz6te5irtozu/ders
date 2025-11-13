@@ -258,15 +258,26 @@ const Reports = () => {
                     </Select>
                   </div>
 
-                  <Button
-                    onClick={handleGradesReport}
-                    disabled={loading}
-                    data-testid="download-grades-button"
-                    className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700"
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    {loading ? 'İndiriliyor...' : 'PDF İndir'}
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={handleGradesReport}
+                      disabled={loading}
+                      data-testid="download-grades-pdf"
+                      className="flex-1 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      PDF
+                    </Button>
+                    <Button
+                      onClick={handleGradesExcel}
+                      disabled={loading}
+                      data-testid="download-grades-excel"
+                      className="flex-1 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      Excel
+                    </Button>
+                  </div>
                 </div>
               </div>
 
