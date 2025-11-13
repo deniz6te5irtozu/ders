@@ -38,12 +38,14 @@ const HomeworkTracking = () => {
 
   const fetchData = async () => {
     try {
-      const [studentsRes, homeworksRes] = await Promise.all([
+      const [studentsRes, homeworksRes, classroomsRes] = await Promise.all([
         axios.get(`${API}/students`),
-        axios.get(`${API}/homeworks`)
+        axios.get(`${API}/homeworks`),
+        axios.get(`${API}/classrooms`)
       ]);
       setStudents(studentsRes.data);
       setHomeworks(homeworksRes.data);
+      setClassrooms(classroomsRes.data);
       setLoading(false);
     } catch (error) {
       console.error('Veri yüklenirken hata:', error);
