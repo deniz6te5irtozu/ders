@@ -132,8 +132,14 @@ export default function SettingsPage() {
                   placeholder="Yeni sütun adı"
                   value={newColumn}
                   onChange={(e) => setNewColumn(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddColumn();
+                    }
+                  }}
                 />
-                <Button data-testid="add-column-btn" onClick={handleAddColumn}>
+                <Button data-testid="add-column-btn" type="button" onClick={handleAddColumn}>
                   <Plus className="w-5 h-5" />
                 </Button>
               </div>
