@@ -19,6 +19,7 @@ export default function RecordsPage() {
   const [showExcelDialog, setShowExcelDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [selectedClassForDelete, setSelectedClassForDelete] = useState(null);
+  const [deleteMode, setDeleteMode] = useState(null); // 'class' or 'student'
   
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
