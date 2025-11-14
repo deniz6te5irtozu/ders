@@ -241,7 +241,7 @@ export default function RecordsPage() {
                       <Button 
                         data-testid={`delete-student-${student.id}`} 
                         size="sm" 
-                        variant="destructive"
+                        className="bg-red-500 hover:bg-red-600 text-white"
                         onClick={() => handleDeleteStudent(student.id, student.full_name)}
                       >
                         <X className="w-4 h-4 mr-2" />
