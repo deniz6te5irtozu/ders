@@ -295,64 +295,141 @@ export default function RecordsPage() {
           {/* Delete Tab */}
           <TabsContent value="delete">
             <Card className="p-6">
-              <h3 className="text-xl font-bold mb-4">Sınıf Bazlı Kayıt Silme</h3>
-              <p className="text-sm text-gray-600 mb-6">Sınıf seçerek öğrenci kayıtlarını silebilirsiniz. Silinen kayıtlar geri getirilemez.</p>
+              <h3 className="text-xl font-bold mb-4">Kayıt Silme</h3>
+              <p className="text-sm text-gray-600 mb-6">Sınıf veya öğrenci bazlı silme işlemi yapabilirsiniz. Silinen kayıtlar geri getirilemez.</p>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
-                {[...new Set(classes.map(c => `${c.name}/${c.section}`))].map((classKey) => {
-                  const [className, section] = classKey.split('/');
-                  const classStudents = students.filter(s => s.class_name === className && s.section === section);
-                  return (
-                    <Card 
-                      key={classKey}
-                      data-testid={`delete-class-${className}-${section}`}
-                      className="p-4 cursor-pointer card-hover"
-                      onClick={() => {
-                        const filtered = students.filter(s => s.class_name === className && s.section === section);
-                        setSelectedClassForDelete({ name: className, section: section, students: filtered });
-                      }}
-                    >
-                      <div className="text-center">
-                        <h4 className="text-2xl font-bold mb-2">{className}/{section}</h4>
-                        <p className="text-sm text-gray-600">{classStudents.length} öğrenci</p>
+              {!deleteMode ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Card 
+                    data-testid="delete-class-option"
+                    className="p-8 cursor-pointer card-hover border-2 hover:border-red-500"
+                    onClick={() => setDeleteMode('class')}
+                  >
+                    <div className="text-center">
+                      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center">
+                        <Users className="w-8 h-8 text-white" />
                       </div>
-                    </Card>
-                  );
-                })}
-              </div>
+                      <h4 className="text-2xl font-bold mb-2">Sınıf Sil</h4>
+                      <p className="text-gray-600">Tüm sınıfı ve içindeki öğrencileri sil</p>
+                    </div>
+                  </Card>
 
-              {selectedClassForDelete && (
-                <Card className="p-6 bg-red-50 border-red-200">
-                  <div className="flex items-center justify-between mb-4">
-                    <h4 className="text-lg font-bold">{selectedClassForDelete.name}/{selectedClassForDelete.section} Sınıfı</h4>
-                    <Button variant="outline" size="sm" onClick={() => setSelectedClassForDelete(null)}>
-                      Kapat
+                  <Card 
+                    data-testid="delete-student-option"
+                    className="p-8 cursor-pointer card-hover border-2 hover:border-orange-500"
+                    onClick={() => setDeleteMode('student')}
+                  >
+                    <div className="text-center">
+                      <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
+                        <User className="w-8 h-8 text-white" />
+                      </div>
+                      <h4 className="text-2xl font-bold mb-2">Öğrenci Sil</h4>
+                      <p className="text-gray-600">Sınıftan tek bir öğrenciyi sil</p>
+                    </div>
+                  </Card>
+                </div>
+              ) : deleteMode === 'class' ? (
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <h4 className="text-lg font-bold">Silinecek Sınıfı Seçin</h4>
+                    <Button variant="outline" size="sm" onClick={() => {
+                      setDeleteMode(null);
+                      setSelectedClassForDelete(null);
+                    }}>
+                      Geri
                     </Button>
                   </div>
-                  <div className="space-y-2 max-h-[400px] overflow-y-auto">
-                    {selectedClassForDelete.students.map((student) => (
-                      <div
-                        key={student.id}
-                        data-testid={`delete-row-${student.id}`}
-                        className="flex items-center justify-between p-4 bg-white rounded-lg border"
-                      >
-                        <div>
-                          <p className="font-semibold">{student.full_name}</p>
-                          <p className="text-sm text-gray-600">{student.school_number}</p>
-                        </div>
-                        <Button 
-                          data-testid={`confirm-delete-${student.id}`}
-                          size="sm" 
-                          className="bg-red-500 hover:bg-red-600 text-white"
-                          onClick={() => handleDeleteStudent(student.id, student.full_name)}
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {[...new Set(classes.map(c => `${c.name}/${c.section}`))].map((classKey) => {
+                      const [className, section] = classKey.split('/');
+                      const classStudents = students.filter(s => s.class_name === className && s.section === section);
+                      return (
+                        <Card 
+                          key={classKey}
+                          data-testid={`delete-whole-class-${className}-${section}`}
+                          className="p-6 cursor-pointer card-hover border-2 hover:border-red-500"
+                          onClick={() => handleDeleteClass(className, section)}
                         >
-                          <X className="w-4 h-4 mr-2" />
-                          Sil
+                          <div className="text-center">
+                            <h4 className="text-3xl font-bold mb-2">{className}/{section}</h4>
+                            <p className="text-sm text-gray-600 mb-2">{classStudents.length} öğrenci</p>
+                            <p className="text-xs text-red-600 font-semibold">Tüm sınıfı sil</p>
+                          </div>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <h4 className="text-lg font-bold">Sınıf Seçin</h4>
+                    <Button variant="outline" size="sm" onClick={() => {
+                      setDeleteMode(null);
+                      setSelectedClassForDelete(null);
+                    }}>
+                      Geri
+                    </Button>
+                  </div>
+                  
+                  {!selectedClassForDelete ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                      {[...new Set(classes.map(c => `${c.name}/${c.section}`))].map((classKey) => {
+                        const [className, section] = classKey.split('/');
+                        const classStudents = students.filter(s => s.class_name === className && s.section === section);
+                        return (
+                          <Card 
+                            key={classKey}
+                            data-testid={`delete-student-class-${className}-${section}`}
+                            className="p-6 cursor-pointer card-hover border-2 hover:border-orange-500"
+                            onClick={() => {
+                              const filtered = students.filter(s => s.class_name === className && s.section === section);
+                              setSelectedClassForDelete({ name: className, section: section, students: filtered });
+                            }}
+                          >
+                            <div className="text-center">
+                              <h4 className="text-3xl font-bold mb-2">{className}/{section}</h4>
+                              <p className="text-sm text-gray-600">{classStudents.length} öğrenci</p>
+                            </div>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <Card className="p-6 bg-orange-50 border-orange-200">
+                      <div className="flex items-center justify-between mb-4">
+                        <h4 className="text-lg font-bold">{selectedClassForDelete.name}/{selectedClassForDelete.section} Sınıfı</h4>
+                        <Button variant="outline" size="sm" onClick={() => setSelectedClassForDelete(null)}>
+                          Kapat
                         </Button>
                       </div>
-                    ))}
-                  </div>
-                </Card>
+                      <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                        {selectedClassForDelete.students.map((student) => (
+                          <div
+                            key={student.id}
+                            data-testid={`delete-row-${student.id}`}
+                            className="flex items-center justify-between p-4 bg-white rounded-lg border"
+                          >
+                            <div>
+                              <p className="font-semibold">{student.full_name}</p>
+                              <p className="text-sm text-gray-600">{student.school_number}</p>
+                            </div>
+                            <Button 
+                              data-testid={`confirm-delete-${student.id}`}
+                              size="sm" 
+                              className="bg-red-500 hover:bg-red-600 text-white"
+                              onClick={() => handleDeleteStudent(student.id, student.full_name)}
+                            >
+                              <X className="w-4 h-4 mr-2" />
+                              Sil
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </Card>
+                  )}
+                </div>
               )}
             </Card>
           </TabsContent>
