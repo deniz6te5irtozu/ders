@@ -225,7 +225,12 @@ export default function RecordsPage() {
                     className="flex items-center justify-between p-4 bg-white rounded-lg border hover:border-teal-500 transition-colors"
                   >
                     <div>
-                      <p className="font-semibold">{student.full_name}</p>
+                      <Link 
+                        to={`/student/${student.id}`}
+                        className="font-semibold text-teal-600 hover:text-teal-700 hover:underline cursor-pointer"
+                      >
+                        {student.full_name}
+                      </Link>
                       <p className="text-sm text-gray-600">{student.class_name}/{student.section} - {student.school_number}</p>
                     </div>
                     <div className="flex gap-2">
