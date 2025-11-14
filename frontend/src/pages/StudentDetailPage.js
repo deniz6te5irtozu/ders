@@ -47,7 +47,7 @@ export default function StudentDetailPage() {
         api.get(`/homework-evaluation/${hw.id}`)
       );
       const allEvals = await Promise.all(evalPromises);
-      const studentEvals = allEvals.flat().filter(e => e.student_id === studentId);
+      const studentEvals = allEvals.flat().filter(evaluation => evaluation.student_id === studentId);
       setHomeworkEvals(studentEvals);
       
       // Counseling
