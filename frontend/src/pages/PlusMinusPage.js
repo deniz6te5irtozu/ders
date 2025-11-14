@@ -167,7 +167,12 @@ export default function PlusMinusPage() {
                   className="flex items-center justify-between p-4 bg-white rounded-lg border hover:border-teal-500 transition-colors"
                 >
                   <div className="flex-1">
-                    <p className="font-semibold text-lg">{item.student.full_name}</p>
+                    <Link 
+                      to={`/student/${item.student.id}`}
+                      className="font-semibold text-lg text-teal-600 hover:text-teal-700 hover:underline cursor-pointer"
+                    >
+                      {item.student.full_name}
+                    </Link>
                     <p className="text-sm text-gray-600">{item.student.school_number}</p>
                   </div>
                   <div className="flex items-center gap-6">
