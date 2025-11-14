@@ -10,6 +10,7 @@ import ExportPage from '@/pages/ExportPage';
 import CounselingPage from '@/pages/CounselingPage';
 import SettingsPage from '@/pages/SettingsPage';
 import AboutPage from '@/pages/AboutPage';
+import StudentDetailPage from '@/pages/StudentDetailPage';
 import { Toaster } from '@/components/ui/sonner';
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
           <Route path="/counseling" element={<CounselingPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/student/:studentId" element={<StudentDetailPage />} />
         </Routes>
       </BrowserRouter>
       <Toaster position="top-right" richColors />
