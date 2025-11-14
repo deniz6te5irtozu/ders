@@ -173,9 +173,10 @@ export default function RecordsPage() {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-2 mb-6">
+          <TabsList className="grid w-full max-w-2xl grid-cols-3 mb-6">
             <TabsTrigger data-testid="yeni-kayit-ekle-tab" value="add">Yeni Kayıt Ekle</TabsTrigger>
             <TabsTrigger data-testid="kayit-duzenle-tab" value="edit">Kayıt Düzenle</TabsTrigger>
+            <TabsTrigger data-testid="kayit-sil-tab" value="delete">Kayıt Sil</TabsTrigger>
           </TabsList>
 
           {/* Add Tab */}
