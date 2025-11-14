@@ -239,19 +239,75 @@ export default function RecordsPage() {
                         <Edit className="w-4 h-4 mr-2" />
                         Düzenle
                       </Button>
-                      <Button 
-                        data-testid={`delete-student-${student.id}`} 
-                        size="sm" 
-                        className="bg-red-500 hover:bg-red-600 text-white"
-                        onClick={() => handleDeleteStudent(student.id, student.full_name)}
-                      >
-                        <X className="w-4 h-4 mr-2" />
-                        Sil
-                      </Button>
                     </div>
                   </div>
                 ))}
               </div>
+            </Card>
+          </TabsContent>
+
+          {/* Delete Tab */}
+          <TabsContent value="delete">
+            <Card className="p-6">
+              <h3 className="text-xl font-bold mb-4">Sınıf Bazlı Kayıt Silme</h3>
+              <p className="text-sm text-gray-600 mb-6">Sınıf seçerek öğrenci kayıtlarını silebilirsiniz. Silinen kayıtlar geri getirilemez.</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+                {[...new Set(classes.map(c => `${c.name}/${c.section}`))].map((classKey) => {
+                  const [className, section] = classKey.split('/');
+                  const classStudents = students.filter(s => s.class_name === className && s.section === section);
+                  return (
+                    <Card 
+                      key={classKey}
+                      data-testid={`delete-class-${className}-${section}`}
+                      className="p-4 cursor-pointer card-hover"
+                      onClick={() => {
+                        const filtered = students.filter(s => s.class_name === className && s.section === section);
+                        setSelectedClassForDelete({ name: className, section: section, students: filtered });
+                      }}
+                    >
+                      <div className="text-center">
+                        <h4 className="text-2xl font-bold mb-2">{className}/{section}</h4>
+                        <p className="text-sm text-gray-600">{classStudents.length} öğrenci</p>
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              {selectedClassForDelete && (
+                <Card className="p-6 bg-red-50 border-red-200">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-lg font-bold">{selectedClassForDelete.name}/{selectedClassForDelete.section} Sınıfı</h4>
+                    <Button variant="outline" size="sm" onClick={() => setSelectedClassForDelete(null)}>
+                      Kapat
+                    </Button>
+                  </div>
+                  <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                    {selectedClassForDelete.students.map((student) => (
+                      <div
+                        key={student.id}
+                        data-testid={`delete-row-${student.id}`}
+                        className="flex items-center justify-between p-4 bg-white rounded-lg border"
+                      >
+                        <div>
+                          <p className="font-semibold">{student.full_name}</p>
+                          <p className="text-sm text-gray-600">{student.school_number}</p>
+                        </div>
+                        <Button 
+                          data-testid={`confirm-delete-${student.id}`}
+                          size="sm" 
+                          className="bg-red-500 hover:bg-red-600 text-white"
+                          onClick={() => handleDeleteStudent(student.id, student.full_name)}
+                        >
+                          <X className="w-4 h-4 mr-2" />
+                          Sil
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              )}
             </Card>
           </TabsContent>
         </Tabs>
