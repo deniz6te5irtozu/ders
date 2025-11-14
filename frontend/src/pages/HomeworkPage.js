@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Plus, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toast } from 'sonner';
@@ -15,7 +14,9 @@ import { api } from '@/utils/api';
 export default function HomeworkPage() {
   const navigate = useNavigate();
   const [classes, setClasses] = useState([]);
-  const [homework, setHomework] = useState([]);
+  const [selectedClass, setSelectedClass] = useState(null);
+  const [selectedSection, setSelectedSection] = useState(null);
+  const [classHomework, setClassHomework] = useState([]);
   const [students, setStudents] = useState([]);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showEvaluateDialog, setShowEvaluateDialog] = useState(false);
@@ -23,8 +24,6 @@ export default function HomeworkPage() {
   const [evaluations, setEvaluations] = useState({});
   
   const [homeworkForm, setHomeworkForm] = useState({
-    class_name: '',
-    section: '',
     title: '',
     description: '',
     total_questions: 0,
@@ -33,7 +32,6 @@ export default function HomeworkPage() {
 
   useEffect(() => {
     loadClasses();
-    loadHomework();
   }, []);
 
   const loadClasses = async () => {
@@ -45,33 +43,41 @@ export default function HomeworkPage() {
     }
   };
 
-  const loadHomework = async () => {
+  const loadClassHomework = async (className, section) => {
     try {
-      const data = await api.get('/homework');
-      setHomework(data);
+      const data = await api.get(`/homework?class_name=${className}&section=${section}`);
+      setClassHomework(data);
     } catch (error) {
       toast.error('Ödevler yüklenemedi');
     }
   };
 
+  const handleClassClick = (className, section) => {
+    setSelectedClass(className);
+    setSelectedSection(section);
+    loadClassHomework(className, section);
+  };
+
   const handleAddHomework = async () => {
-    if (!homeworkForm.class_name || !homeworkForm.section || !homeworkForm.title) {
-      toast.error('Lütfen gerekli alanları doldurun');
+    if (!homeworkForm.title) {
+      toast.error('Lütfen ödev başlığı girin');
       return;
     }
     try {
-      await api.post('/homework', homeworkForm);
+      await api.post('/homework', {
+        ...homeworkForm,
+        class_name: selectedClass,
+        section: selectedSection
+      });
       toast.success('Ödev eklendi');
       setShowAddDialog(false);
       setHomeworkForm({
-        class_name: '',
-        section: '',
         title: '',
         description: '',
         total_questions: 0,
         evaluation_type: 'simple'
       });
-      loadHomework();
+      loadClassHomework(selectedClass, selectedSection);
     } catch (error) {
       toast.error('Ödev eklenemedi');
     }
@@ -151,57 +157,86 @@ export default function HomeworkPage() {
               <p className="text-gray-600 mt-1">Sınıf ödevlerini yönetin</p>
             </div>
           </div>
-          <Button data-testid="add-homework-btn" onClick={() => setShowAddDialog(true)}>
-            <Plus className="w-5 h-5 mr-2" />
-            Yeni Ödev
-          </Button>
+          {selectedClass && (
+            <Button data-testid="add-homework-btn" onClick={() => setShowAddDialog(true)}>
+              <Plus className="w-5 h-5 mr-2" />
+              {selectedClass}/{selectedSection} için Ödev Ekle
+            </Button>
+          )}
         </div>
 
-        {/* Homework List */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {homework.map((hw) => (
-            <Card key={hw.id} data-testid={`homework-${hw.id}`} className="p-6 card-hover">
-              <h3 className="text-xl font-bold mb-2">{hw.title}</h3>
-              <p className="text-sm text-gray-600 mb-4">{hw.description}</p>
-              <div className="flex items-center justify-between mb-4">
-                <span className="badge badge-info">{hw.class_name}/{hw.section}</span>
-                <span className="text-xs text-gray-500">
-                  {hw.evaluation_type === 'simple' ? 'Basit' : 'Detaylı'}
-                </span>
-              </div>
-              {hw.evaluation_type === 'detailed' && (
-                <p className="text-sm text-gray-600 mb-4">Toplam Soru: {hw.total_questions}</p>
-              )}
-              <Button data-testid={`evaluate-homework-${hw.id}`} className="w-full" onClick={() => openEvaluateDialog(hw)}>
-                Değerlendir
+        {/* Class List or Homework List */}
+        {!selectedClass ? (
+          <div>
+            <h3 className="text-xl font-bold mb-4">Sınıflar</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {classes.map((cls) => (
+                <Card 
+                  key={`${cls.name}-${cls.section}`} 
+                  data-testid={`class-card-${cls.name}-${cls.section}`}
+                  className="p-6 card-hover cursor-pointer"
+                  onClick={() => handleClassClick(cls.name, cls.section)}
+                >
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center mb-4">
+                    <BookOpen className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="text-2xl font-bold">{cls.name}/{cls.section}</h3>
+                  <p className="text-sm text-gray-600 mt-2">Ödevleri görüntüle</p>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-bold">{selectedClass}/{selectedSection} Sınıfı Ödevleri</h3>
+              <Button variant="outline" onClick={() => {
+                setSelectedClass(null);
+                setSelectedSection(null);
+              }}>
+                Sınıflara Dön
               </Button>
-            </Card>
-          ))}
-        </div>
+            </div>
 
-        {homework.length === 0 && (
-          <Card className="p-12 text-center">
-            <p className="text-gray-500">Henüz ödev eklenmedi. Yeni ödev eklemek için yukarıdaki butona tıklayın.</p>
-          </Card>
+            {classHomework.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {classHomework.map((hw) => (
+                  <Card key={hw.id} data-testid={`homework-${hw.id}`} className="p-6 card-hover">
+                    <h3 className="text-xl font-bold mb-2">{hw.title}</h3>
+                    <p className="text-sm text-gray-600 mb-4">{hw.description}</p>
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-xs text-gray-500">
+                        {hw.evaluation_type === 'simple' ? 'Basit' : 'Detaylı'}
+                      </span>
+                    </div>
+                    {hw.evaluation_type === 'detailed' && (
+                      <p className="text-sm text-gray-600 mb-4">Toplam Soru: {hw.total_questions}</p>
+                    )}
+                    <Button data-testid={`evaluate-homework-${hw.id}`} className="w-full" onClick={() => openEvaluateDialog(hw)}>
+                      Değerlendir
+                    </Button>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card className="p-12 text-center">
+                <p className="text-gray-500 mb-4">Bu sınıf için henüz ödev eklenmedi.</p>
+                <Button onClick={() => setShowAddDialog(true)}>
+                  <Plus className="w-5 h-5 mr-2" />
+                  İlk Ödevi Ekle
+                </Button>
+              </Card>
+            )}
+          </div>
         )}
 
         {/* Add Homework Dialog */}
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
           <DialogContent data-testid="add-homework-dialog" className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Yeni Ödev Ekle</DialogTitle>
+              <DialogTitle>{selectedClass}/{selectedSection} için Yeni Ödev</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Sınıf</Label>
-                  <Input data-testid="homework-class-input" value={homeworkForm.class_name} onChange={(e) => setHomeworkForm({...homeworkForm, class_name: e.target.value})} />
-                </div>
-                <div>
-                  <Label>Şube</Label>
-                  <Input data-testid="homework-section-input" value={homeworkForm.section} onChange={(e) => setHomeworkForm({...homeworkForm, section: e.target.value})} />
-                </div>
-              </div>
               <div>
                 <Label>Ödev Başlığı</Label>
                 <Input data-testid="homework-title-input" value={homeworkForm.title} onChange={(e) => setHomeworkForm({...homeworkForm, title: e.target.value})} />
@@ -267,7 +302,7 @@ export default function HomeworkPage() {
                     ) : (
                       <div className="flex items-center gap-4">
                         <div className="flex-1">
-                          <Label className="text-xs">Yanlılanan Soru Sayısı</Label>
+                          <Label className="text-xs">Yanılanan Soru Sayısı</Label>
                           <Input
                             data-testid={`questions-answered-${student.id}`}
                             type="number"
