@@ -147,11 +147,25 @@ export default function RecordsPage() {
   };
 
   const handleDeleteStudent = async (studentId, studentName) => {
-    if (window.confirm(`${studentName} adlı öğrenciyi silmek istediğinizden emin misiniz? Tüm notlar, ödev değerlendirmeleri ve görüşme kayıtları silinecektir.`)) {
+    if (window.confirm(`${studentName} adlı öğrenciyi silmek istediğinizden emin misiniz?\n\nAŞAĞIDAKİ TÜM BİLGİLER SİLİNECEKTİR:\n• Öğrenci temel bilgileri\n• Tüm ders notları\n• Tüm ödev değerlendirmeleri\n• Tüm artı/eksi puanları\n• Tüm görüşme kayıtları\n\nBu işlem geri alınamaz!`)) {
       try {
         await api.delete(`/students/${studentId}`);
-        toast.success('Öğrenci silindi');
-        loadStudents();
+        toast.success('Öğrenci ve tüm kayıtları silindi');
+        
+        // Listeyi güncelle
+        await loadStudents();
+        
+        // Eğer sınıf seçiliyse, o sınıfın öğrencilerini de güncelle
+        if (selectedClassForDelete) {
+          const updatedStudents = students.filter(s => s.id !== studentId);
+          const filtered = updatedStudents.filter(
+            s => s.class_name === selectedClassForDelete.name && s.section === selectedClassForDelete.section
+          );
+          setSelectedClassForDelete({
+            ...selectedClassForDelete,
+            students: filtered
+          });
+        }
       } catch (error) {
         toast.error('Öğrenci silinemedi');
       }
