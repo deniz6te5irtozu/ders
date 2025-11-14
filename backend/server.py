@@ -264,10 +264,14 @@ async def update_student(student_id: str, input: StudentUpdate):
 
 @api_router.delete("/students/{student_id}")
 async def delete_student(student_id: str):
+    # Delete student record
     await db.students.delete_one({"id": student_id})
+    # Delete all related records
     await db.grades.delete_one({"student_id": student_id})
     await db.plusminus.delete_one({"student_id": student_id})
-    return {"message": "Student deleted"}
+    await db.homework_evaluation.delete_many({"student_id": student_id})
+    await db.counseling.delete_many({"student_id": student_id})
+    return {"message": "Student and all related records deleted"}
 
 @api_router.post("/students/import-excel")
 async def import_students_from_excel(file: UploadFile = File(...)):
