@@ -279,18 +279,18 @@ export default function StudentDetailPage() {
               <h3 className="text-xl font-bold mb-4">Ödev Değerlendirmeleri</h3>
               {homeworkEvals.length > 0 ? (
                 <div className="space-y-3">
-                  {homeworkEvals.map((eval, index) => (
+                  {homeworkEvals.map((hwEval, index) => (
                     <div key={index} className="p-4 border rounded-lg flex items-center justify-between">
                       <div>
-                        <p className="font-semibold">{getHomeworkTitle(eval.homework_id)}</p>
-                        {eval.status && (
-                          <p className="text-sm text-gray-600">{getStatusLabel(eval.status)}</p>
+                        <p className="font-semibold">{getHomeworkTitle(hwEval.homework_id)}</p>
+                        {hwEval.status && (
+                          <p className="text-sm text-gray-600">{getStatusLabel(hwEval.status)}</p>
                         )}
                       </div>
-                      {eval.percentage !== undefined && (
+                      {hwEval.percentage !== undefined && (
                         <div className="text-right">
-                          <p className="text-2xl font-bold text-teal-600">{eval.percentage.toFixed(1)}%</p>
-                          <p className="text-xs text-gray-600">{eval.questions_answered} soru</p>
+                          <p className="text-2xl font-bold text-teal-600">{hwEval.percentage.toFixed(1)}%</p>
+                          <p className="text-xs text-gray-600">{hwEval.questions_answered} soru</p>
                         </div>
                       )}
                     </div>
