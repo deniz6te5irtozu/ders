@@ -16,7 +16,7 @@ export default function Dashboard() {
       testId: 'kayit-islemleri-btn'
     },
     {
-      title: 'Ders Notu',
+      title: 'Yazılı Notları',
       description: 'Yazılı ve performans notları',
       icon: BookOpen,
       color: 'from-purple-500 to-purple-600',
