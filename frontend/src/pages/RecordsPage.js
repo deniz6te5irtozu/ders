@@ -145,6 +145,18 @@ export default function RecordsPage() {
     setShowEditDialog(true);
   };
 
+  const handleDeleteStudent = async (studentId, studentName) => {
+    if (window.confirm(`${studentName} adlı öğrenciyi silmek istediğinizden emin misiniz? Tüm notlar, ödev değerlendirmeleri ve görüşme kayıtları silinecektir.`)) {
+      try {
+        await api.delete(`/students/${studentId}`);
+        toast.success('Öğrenci silindi');
+        loadStudents();
+      } catch (error) {
+        toast.error('Öğrenci silinemedi');
+      }
+    }
+  };
+
   return (
     <div data-testid="records-page" className="min-h-screen p-6 sm:p-8">
       <div className="max-w-7xl mx-auto">
