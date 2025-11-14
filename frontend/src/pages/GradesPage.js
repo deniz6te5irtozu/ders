@@ -125,7 +125,14 @@ export default function GradesPage() {
                 <tbody>
                   {classGrades.map((item, index) => (
                     <tr key={item.student.id} data-testid={`grade-row-${index}`} className="hover:bg-gray-50">
-                      <td className="border p-3 font-medium">{item.student.full_name}</td>
+                      <td className="border p-3 font-medium">
+                        <Link 
+                          to={`/student/${item.student.id}`}
+                          className="text-teal-600 hover:text-teal-700 hover:underline cursor-pointer"
+                        >
+                          {item.student.full_name}
+                        </Link>
+                      </td>
                       {['exam1', 'exam2', 'exam3', 'performance1', 'performance2', 'performance3'].map((field) => (
                         <td key={field} className="border p-2">
                           <Input
