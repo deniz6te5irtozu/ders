@@ -173,6 +173,36 @@ export default function RecordsPage() {
     }
   };
 
+  const handleDeleteClass = async (className, section) => {
+    const classStudents = students.filter(s => s.class_name === className && s.section === section);
+    const studentCount = classStudents.length;
+    
+    if (window.confirm(`${className}/${section} sınıfını silmek istediğinizden emin misiniz?\n\nSİLİNECEK VERİLER:\n• Sınıf kaydı\n• ${studentCount} öğrenci\n• Tüm öğrencilerin notları\n• Tüm öğrencilerin ödev değerlendirmeleri\n• Tüm öğrencilerin artı/eksi puanları\n• Tüm öğrencilerin görüşme kayıtları\n\nBu işlem geri alınamaz!`)) {
+      try {
+        // Önce tüm öğrencileri sil
+        for (const student of classStudents) {
+          await api.delete(`/students/${student.id}`);
+        }
+        
+        // Sonra sınıfı sil
+        const classToDelete = classes.find(c => c.name === className && c.section === section);
+        if (classToDelete) {
+          await api.delete(`/classes/${classToDelete.id}`);
+        }
+        
+        toast.success(`${className}/${section} sınıfı ve ${studentCount} öğrenci silindi`);
+        
+        // Listeleri güncelle
+        await loadClasses();
+        await loadStudents();
+        setSelectedClassForDelete(null);
+        setDeleteMode(null);
+      } catch (error) {
+        toast.error('Sınıf silinemedi');
+      }
+    }
+  };
+
   return (
     <div data-testid="records-page" className="min-h-screen p-6 sm:p-8">
       <div className="max-w-7xl mx-auto">
